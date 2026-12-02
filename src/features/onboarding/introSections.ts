@@ -27,6 +27,8 @@ export interface IntroPoint {
 
 export interface IntroSection {
   key: IntroKey;
+  /** One or two words for the jump-to chips at the top. */
+  short: string;
   title: string;
   body: string;
   points: readonly IntroPoint[];
@@ -36,9 +38,20 @@ export const INTRO_TITLE = 'What Expense Splitter does';
 export const INTRO_LEAD =
   'Shared costs with friends, flatmates and family: add what each person paid, see who owes whom, and settle up by UPI. Free, in ₹ with lakh and crore, and light on data.';
 
+/** Three facts under the title, as pills. */
+export const INTRO_HIGHLIGHTS: readonly string[] = ['Free', 'UPI settle-up', '₹ lakh & crore'];
+
+/** Getting started, in the order it happens. */
+export const INTRO_STEPS: readonly { title: string; text: string }[] = [
+  { title: 'Make a group', text: 'Name it and add people. Invite them when ready.' },
+  { title: 'Add expenses', text: 'Who paid, how much, and how to split it.' },
+  { title: 'Settle up', text: 'Pay by UPI or cash, and you’re square.' },
+];
+
 export const INTRO_SECTIONS: readonly IntroSection[] = [
   {
     key: 'groups',
+    short: 'Groups',
     title: 'Groups for anything',
     body: 'A trip, your flat, office lunches, a family function. Each group has its own people, currency and history.',
     points: [
@@ -49,6 +62,7 @@ export const INTRO_SECTIONS: readonly IntroSection[] = [
   },
   {
     key: 'expenses',
+    short: 'Expenses',
     title: 'Add what you spend',
     body: 'The amount, who paid and who it was for. That’s all it needs.',
     points: [
@@ -60,6 +74,7 @@ export const INTRO_SECTIONS: readonly IntroSection[] = [
   },
   {
     key: 'splits',
+    short: 'Splits',
     title: 'Split it your way',
     body: 'Equally, by exact amounts, by percentage or by shares, among everyone or only some.',
     points: [
@@ -69,6 +84,7 @@ export const INTRO_SECTIONS: readonly IntroSection[] = [
   },
   {
     key: 'balances',
+    short: 'Balances',
     title: 'See who owes whom',
     body: 'Balances update as soon as anything is saved, on everyone’s phone.',
     points: [
@@ -79,6 +95,7 @@ export const INTRO_SECTIONS: readonly IntroSection[] = [
   },
   {
     key: 'settle',
+    short: 'UPI',
     title: 'Settle up with UPI',
     body: 'Tap Pay to open your UPI app with the amount filled in. On a computer, scan the QR code with your phone.',
     points: [
@@ -89,6 +106,7 @@ export const INTRO_SECTIONS: readonly IntroSection[] = [
   },
   {
     key: 'home',
+    short: 'Home services',
     title: 'Home services',
     body: 'Milk, newspaper, water cans, a maid or a cook. Mark only the days that were different: the month’s bill is worked out for you.',
     points: [
@@ -99,6 +117,7 @@ export const INTRO_SECTIONS: readonly IntroSection[] = [
   },
   {
     key: 'currency',
+    short: 'Currency',
     title: 'Any currency',
     body: 'Rupees by default, with dollars, euros, dirhams and many more for trips abroad. Each group keeps its own currency.',
     points: [
@@ -109,6 +128,7 @@ export const INTRO_SECTIONS: readonly IntroSection[] = [
   },
   {
     key: 'extras',
+    short: 'Extras',
     title: 'Less typing, more clarity',
     body: 'Help for the costs that come back every month.',
     points: [
@@ -123,6 +143,7 @@ export const INTRO_SECTIONS: readonly IntroSection[] = [
   },
   {
     key: 'account',
+    short: 'Account',
     title: 'No sign-up to start',
     body: 'You get a private account the first time you open the app. Use it right away.',
     points: [
@@ -132,6 +153,7 @@ export const INTRO_SECTIONS: readonly IntroSection[] = [
   },
   {
     key: 'online',
+    short: 'Online',
     title: 'Always up to date',
     body: 'Changes are saved straight to the server, so everyone sees the same numbers.',
     points: [
@@ -141,6 +163,7 @@ export const INTRO_SECTIONS: readonly IntroSection[] = [
   },
   {
     key: 'web',
+    short: 'Web',
     title: 'On the web too',
     body: 'Open Expense Splitter in any browser and save your account to see the same groups there.',
     points: [

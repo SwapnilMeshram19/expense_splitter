@@ -108,6 +108,8 @@ export default function RootLayout() {
         <Stack.Screen name="pick-group" options={{ title: 'Add expense to', presentation: 'modal' }} />
         <Stack.Screen name="pending" options={{ title: 'Not saved yet' }} />
         <Stack.Screen name="intro" options={{ title: 'About the app' }} />
+        <Stack.Screen name="privacy" options={{ title: 'Privacy' }} />
+        <Stack.Screen name="contact" options={{ title: 'Contact & support' }} />
         <Stack.Screen
           name="welcome"
           options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}

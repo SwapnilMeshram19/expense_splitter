@@ -10,6 +10,7 @@ import {
   RESEND_COOLDOWN_S,
 } from '@/features/auth/messages';
 import { MAX_NAME_LENGTH } from '@/domain/names';
+import { SUPPORT_EMAIL } from '@/features/legal/contact';
 
 import { saveWithGoogle, sendEmailCode, signOut, useAuth, verifyEmailCode } from '../platform/auth';
 import { googleClientId, renderGoogleButton } from '../platform/googleIdentity';
@@ -251,11 +252,40 @@ export function AccountScreen() {
           </div>
           <Icon name="forward" size={18} />
         </Link>
+        <a href="/privacy/" className="list-row">
+          <span className="tile sw-1" aria-hidden="true">
+            <Icon name="shield" />
+          </span>
+          <div className="grow">
+            <div className="row-title">Privacy policy</div>
+            <div className="row-sub">What we keep, who can see it</div>
+          </div>
+          <Icon name="forward" size={18} />
+        </a>
+        <Link href="/contact" className="list-row">
+          <span className="tile sw-0" aria-hidden="true">
+            <Icon name="mail" />
+          </span>
+          <div className="grow">
+            <div className="row-title">Contact & support</div>
+            <div className="row-sub">{SUPPORT_EMAIL}</div>
+          </div>
+          <Icon name="forward" size={18} />
+        </Link>
+        <Link href="/contact" className="list-row">
+          <span className="tile tile-danger" aria-hidden="true">
+            <Icon name="trash" />
+          </span>
+          <div className="grow">
+            <div className="row-title negative">Delete my account</div>
+            <div className="row-sub">Request deletion of your account and data</div>
+          </div>
+          <Icon name="forward" size={18} />
+        </Link>
       </Card>
 
       <p className="small muted">
-        Using a shared computer? Save your account and sign out when you’re done.{' '}
-        <a href="/privacy/">Privacy</a>
+        Using a shared computer? Save your account and sign out when you’re done.
       </p>
     </>
   );

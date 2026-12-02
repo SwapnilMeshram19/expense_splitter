@@ -1,5 +1,7 @@
 # Android release
 
+Store listing, Data safety, privacy/deletion URLs and the 12-tester rule: `docs/play-store.md`.
+
 `Actions → Android release → Run workflow` (branch `main`) builds the **production** variant
 (`in.ssoftapp.split`) as a signed `.aab`, ready for Play Console. Everything here is free: GitHub
 Actions runners and artifact storage on the free plan, no EAS.

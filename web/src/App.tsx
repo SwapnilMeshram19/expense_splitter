@@ -33,6 +33,9 @@ const ServiceScreen = lazy(() =>
 const HouseholdEditScreen = lazy(() =>
   import('./screens/HouseholdEdit').then((m) => ({ default: m.HouseholdEditScreen })),
 );
+const ContactScreen = lazy(() =>
+  import('./screens/Contact').then((m) => ({ default: m.ContactScreen })),
+);
 const IntroScreen = lazy(() =>
   import('./screens/Intro').then((m) => ({ default: m.IntroScreen })),
 );
@@ -170,6 +173,11 @@ export function App() {
                 <AccountScreen />
               </div>
             </Route>
+            <Route path="/contact">
+              <div className="narrow">
+                <ContactScreen />
+              </div>
+            </Route>
             <Route path="/intro">
               <IntroScreen />
             </Route>
@@ -191,7 +199,7 @@ export function App() {
       <footer className="footer">
         <Link href="/intro">About the app</Link>
         <a href="/privacy/">Privacy</a>
-        <a href="mailto:support@ssoftapp.in">Contact support</a>
+        <Link href="/contact">Contact</Link>
       </footer>
     </div>
   );

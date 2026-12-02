@@ -1336,11 +1336,108 @@ details.settled > summary::-webkit-details-marker {
 
 /* ── About the app (/intro) ───────────────────────────────────────── */
 
-.intro-head {
+.intro {
   display: flex;
   flex-direction: column;
+  gap: 18px;
+}
+
+.intro .hero-card {
+  margin-bottom: 0;
+}
+
+.hero-pills {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 16px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.intro-steps {
+  margin: 0;
+}
+
+.jump {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.jump a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.jump a:hover {
+  border-color: var(--primary);
+}
+
+.feature {
+  scroll-margin-top: 80px;
+}
+
+.feature:target {
+  outline: 2px solid var(--primary);
+}
+
+.feature-icon[class*='sw-'] {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+
+.feature-icon.sw-0 {
+  background: var(--sw0-bg);
+  color: var(--sw0-fg);
+}
+
+.feature-icon.sw-1 {
+  background: var(--sw1-bg);
+  color: var(--sw1-fg);
+}
+
+.feature-icon.sw-2 {
+  background: var(--sw2-bg);
+  color: var(--sw2-fg);
+}
+
+.feature-icon.sw-3 {
+  background: var(--sw3-bg);
+  color: var(--sw3-fg);
+}
+
+.feature-icon.sw-4 {
+  background: var(--sw4-bg);
+  color: var(--sw4-fg);
+}
+
+.feature-icon.sw-5 {
+  background: var(--sw5-bg);
+  color: var(--sw5-fg);
+}
+
+.feature-icon.sw-6 {
+  background: var(--sw6-bg);
+  color: var(--sw6-fg);
+}
+
+.feature-icon.sw-7 {
+  background: var(--sw7-bg);
+  color: var(--sw7-fg);
 }
 
 .intro-points {
@@ -1349,7 +1446,7 @@ details.settled > summary::-webkit-details-marker {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   font-size: 0.9rem;
 }
 
@@ -1375,4 +1472,84 @@ details.settled > summary::-webkit-details-marker {
   font-size: 0.7rem;
   font-weight: 600;
   white-space: nowrap;
+}
+
+.intro-help {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.intro-help h2,
+.intro-help p {
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .intro-steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ── Hero card (About, Contact) ───────────────────────────────────── */
+
+.hero-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 24px;
+  margin-bottom: 16px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--sw1-bg), var(--sw0-bg));
+  color: var(--sw1-fg);
+}
+
+.hero-card h1 {
+  margin: 0;
+  color: inherit;
+}
+
+.hero-card p {
+  margin: 0;
+  max-width: 60ch;
+  opacity: 0.9;
+}
+
+.hero-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.hero-pill {
+  display: inline-flex;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  color: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tile-danger {
+  background: var(--negative-soft);
+  color: var(--negative);
+}
+
+.mono {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 0.85rem;
+  word-break: break-all;
+}
+
+.center-text {
+  text-align: center;
 }

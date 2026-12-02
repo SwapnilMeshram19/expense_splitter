@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, runnerImport, type Plugin } from 'vite';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const shared = path.resolve(here, '../src');
@@ -38,11 +38,45 @@ function forbidNativeImports(): Plugin {
   };
 }
 
+/**
+ * /privacy/ is generated from the shared policy text (legal/privacyPage.ts): emitted into the
+ * build, and served by the dev server so the link works locally too. Loaded through Vite's module
+ * runner (TypeScript, shared ../src files) rather than imported by this config.
+ */
+function privacyPage(): Plugin {
+  const render = async (): Promise<string> => {
+    const { module } = await runnerImport<typeof import('./legal/privacyPage')>(
+      path.resolve(here, 'legal/privacyPage.ts'),
+      { configFile: false, logLevel: 'error' },
+    );
+    return module.privacyPageHtml();
+  };
+  return {
+    name: 'privacy-page',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = (req.url ?? '').split('?')[0];
+        if (url !== '/privacy' && url !== '/privacy/' && url !== '/privacy/index.html') return next();
+        render().then(
+          (html) => {
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            res.end(html);
+          },
+          (e: unknown) => next(e),
+        );
+      });
+    },
+    async generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'privacy/index.html', source: await render() });
+    },
+  };
+}
+
 export default defineConfig({
   // One tsconfig for every file, shared ones included. Without it, files in ../src pick up the
   // app's tsconfig, which extends expo/tsconfig.base: not installed in the web-only build.
   tsconfig: 'tsconfig.json',
-  plugins: [forbidNativeImports(), react()],
+  plugins: [forbidNativeImports(), react(), privacyPage()],
   resolve: {
     alias: [
       { find: /^@\/lib\/supabase$/, replacement: path.resolve(here, 'src/platform/supabase.ts') },

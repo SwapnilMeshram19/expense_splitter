@@ -219,7 +219,12 @@ export type IconName =
   | 'rupee'
   | 'lock'
   | 'repeat'
-  | 'monitor';
+  | 'monitor'
+  | 'mail'
+  | 'shield'
+  | 'trash'
+  | 'bulb'
+  | 'copy';
 
 /** Tiny inline icons (no icon font download). */
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
@@ -246,6 +251,11 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     lock: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',
     repeat: 'M17 3l3 3-3 3M4 12V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 12v3a3 3 0 0 1-3 3H4',
     monitor: 'M3 5h18v11H3zM8 20h8M12 16v4',
+    mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
+    shield: 'M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z',
+    trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+    bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',
+    copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   };
   return (
     <svg

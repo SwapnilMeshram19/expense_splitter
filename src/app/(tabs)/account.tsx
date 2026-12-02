@@ -1,8 +1,7 @@
 import Constants from 'expo-constants';
-import * as WebBrowser from 'expo-web-browser';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { dataStore } from '@/data';
@@ -26,6 +25,7 @@ import { currencyLabel, formatMoney } from '@/domain/currency';
 import { showAdPrivacyOptions, useAdsState } from '@/features/ads/adsRuntime';
 import { GoogleButton } from '@/features/auth/GoogleButton';
 import { useMyProfile } from '@/features/auth/useMyProfile';
+import { SUPPORT_EMAIL } from '@/features/legal/contact';
 import { NotificationsCard } from '@/features/notifications/NotificationsCard';
 import { chooseHomeCurrency } from '@/features/region/deviceLocales';
 import { useRegionPreference } from '@/features/region/regionPreference';
@@ -49,8 +49,6 @@ import { setAccent, setThemeMode, useThemePreference, type ThemeMode } from '@/u
 
 import { isGoogleSignInAvailable } from '../../../modules/google-credential';
 
-const PRIVACY_URL = 'https://expense-splitter.ssoftapp.in/privacy/';
-const SUPPORT_EMAIL = 'support@ssoftapp.in';
 
 const THEME_OPTIONS: readonly { value: ThemeMode; label: string }[] = [
   { value: 'system', label: 'System' },
@@ -295,7 +293,7 @@ function LinksCard({ signedIn }: { signedIn: boolean }) {
     <Card style={listCardStyle}>
       <ListRow icon="info" title="About the app" onPress={() => router.push('/intro')} />
       <ListRow icon="sparkle" title="Quick guide" onPress={() => router.push('/welcome')} />
-      <ListRow icon="shield" title="Privacy policy" onPress={() => void WebBrowser.openBrowserAsync(PRIVACY_URL)} />
+      <ListRow icon="shield" title="Privacy policy" onPress={() => router.push('/privacy')} />
       {privacyOptionsRequired ? (
         <ListRow
           icon="lock"
@@ -307,14 +305,10 @@ function LinksCard({ signedIn }: { signedIn: boolean }) {
           }
         />
       ) : null}
-      <ListRow
-        icon="help"
-        title="Help & support"
-        detail={SUPPORT_EMAIL}
-        onPress={() => void Linking.openURL(`mailto:${SUPPORT_EMAIL}`)}
-        last={!signedIn}
-      />
-      {signedIn ? <ListRow icon="logout" title="Sign out" danger busy={busy} onPress={confirmSignOut} last /> : null}
+      <ListRow icon="help" title="Contact & support" detail={SUPPORT_EMAIL} onPress={() => router.push('/contact')} />
+      {signedIn ? <ListRow icon="logout" title="Sign out" danger busy={busy} onPress={confirmSignOut} /> : null}
+      {/* Google Play: deleting the account must be easy to find in the app. */}
+      <ListRow icon="delete" title="Delete my account" danger onPress={() => router.push('/contact')} last />
     </Card>
   );
 }
