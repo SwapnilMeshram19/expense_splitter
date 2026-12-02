@@ -45,3 +45,20 @@ jobs:
       # The web app: same shared code, its own dependencies (typecheck + production build).
       - run: npm ci --prefix web --no-audit --no-fund
       - run: npm --prefix web run check
+
+  # The web build exactly as Cloudflare Pages runs it: only web/ installed, no app packages.
+  # Catches anything in the web build that quietly leans on the app's node_modules.
+  web-cloudflare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --prefix web --no-audit --no-fund
+      - run: npm --prefix web run build
+      - name: Privacy page generated
+        run: grep -q "In short" web/dist/privacy/index.html

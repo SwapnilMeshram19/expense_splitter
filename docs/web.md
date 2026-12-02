@@ -111,6 +111,8 @@ tokens.
    - Root directory (under **Advanced**): `web`
    - Environment variable: `NODE_VERSION` = `22`
 4. Click **Save and Deploy**. Builds install only `web/`'s dependencies, not the Expo app's.
+   The build installs nothing outside `web/`: anything the web build reads from `../src` must not
+   need the app's packages (CI job `web-cloudflare` builds it the same way).
 5. Project → **Settings** → **Build** → **Build watch paths** → **Include paths**: `web/*`, `src/*`.
    This stops app-only commits from using builds (free plan: 500 builds a month).
 

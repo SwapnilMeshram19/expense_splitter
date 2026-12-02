@@ -47,7 +47,9 @@ function privacyPage(): Plugin {
   const render = async (): Promise<string> => {
     const { module } = await runnerImport<typeof import('./legal/privacyPage')>(
       path.resolve(here, 'legal/privacyPage.ts'),
-      { configFile: false, logLevel: 'error' },
+      // Same tsconfig as the main build: without it the shared files pick up the app's tsconfig,
+      // which extends expo/tsconfig.base (not installed where only web/ is installed: Cloudflare).
+      { configFile: false, logLevel: 'error', root: here, tsconfig: 'tsconfig.json' },
     );
     return module.privacyPageHtml();
   };
