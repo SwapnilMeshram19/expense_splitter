@@ -3,6 +3,16 @@
 Milk, newspaper, water cans (paid per unit) and a maid or cook (a monthly fee) tracked inside a
 group, with the month's bill posted to the group as an ordinary expense.
 
+## Where to find it
+
+- **App:** a *Home services* row on every group screen, under the balance card (before the first
+  service: "Track milk, maid or newspaper…" → Add, which opens the add form). Also in group
+  settings.
+- **Web:** a *Home services* button in the group's header, and the same card under
+  Add expense / Settle up.
+- Both use `householdSummary` (`src/features/household/view.ts`), so they say the same thing,
+  including last month's bill when it still needs posting.
+
 ## Model
 
 | Piece | Where |

@@ -18,6 +18,7 @@ import {
   MARK_PAST_DAYS,
   addDays,
   monthEnd,
+  monthLabel,
   monthOf,
   unitWord,
   usualQty,
@@ -269,4 +270,39 @@ export function defaultBillPeople(
     };
   }
   return { paidBy: me ?? active[0] ?? '', memberIds: active };
+}
+
+export interface HouseholdSummary {
+  /** No services yet: the row invites to add one. */
+  empty: boolean;
+  text: string;
+  /** Needs attention: last month's bill not posted, or a posted bill changed. */
+  warning: string | null;
+}
+
+/**
+ * The Home services row on the group screen (app and web). Shown in every group the person can
+ * edit, so the feature is easy to find; read-only viewers see it only once there are services.
+ */
+export function householdSummary(list: HouseholdList | null): HouseholdSummary | null {
+  if (!list) return null;
+  if (list.items.length === 0) {
+    return list.me === null
+      ? null
+      : { empty: true, text: 'Track milk, maid or newspaper, and post the monthly bill here.', warning: null };
+  }
+  const active = list.items.filter((i) => i.active);
+  const due = list.items.find((i) => i.lastMonth !== null)?.lastMonth ?? null;
+  return {
+    empty: false,
+    text: (active.length > 0 ? active : list.items)
+      .slice(0, 3)
+      .map((i) => `${i.service.name}: ${i.status}`)
+      .join(' · '),
+    warning: due
+      ? `${monthLabel(due.month).split(' ')[0]} bill ${due.posted ? 'changed since posting' : 'not posted yet'}`
+      : list.items.some((i) => i.billChanged)
+        ? 'A posted bill changed'
+        : null,
+  };
 }

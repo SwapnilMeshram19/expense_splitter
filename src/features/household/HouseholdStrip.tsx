@@ -8,51 +8,66 @@ import { AppText } from '@/ui/AppText';
 import { Icon } from '@/ui/Icon';
 import { useTheme } from '@/ui/theme';
 
-import { loadHouseholdList } from './view';
+import { householdSummary, loadHouseholdList } from './view';
 
 /**
- * One line on the group screen: today's home services ("Milk 1 L as usual · Maid came"). Only
- * shown once the group has a service, so groups for trips look exactly as before.
+ * The Home services row on the group screen, right under the balance card: today's services
+ * ("Milk: 1 L as usual · Maid: Came today") and last month's bill if it still needs posting, or,
+ * before the first service, an invitation to add one. Same text as the web (householdSummary).
  */
 export function HouseholdStrip({ groupId }: { groupId: string }) {
   const theme = useTheme();
   const today = todayIsoDate();
-  const summary = useData(() => {
-    const list = loadHouseholdList(dataStore().group(groupId), currentUserId(), today);
-    if (!list || list.items.length === 0) return null;
-    const active = list.items.filter((i) => i.active);
-    return {
-      text: (active.length > 0 ? active : list.items)
-        .slice(0, 3)
-        .map((i) => `${i.service.name}: ${i.status}`)
-        .join(' · '),
-      changed: list.items.some((i) => i.billChanged),
-    };
-  }, [groupId, today]);
+  const summary = useData(
+    () => householdSummary(loadHouseholdList(dataStore().group(groupId), currentUserId(), today)),
+    [groupId, today],
+  );
   if (!summary) return null;
+
+  const open = () =>
+    router.push(
+      summary.empty
+        ? { pathname: '/groups/[groupId]/household/edit', params: { groupId } }
+        : { pathname: '/groups/[groupId]/household', params: { groupId } },
+    );
 
   return (
     <Pressable
-      onPress={() => router.push({ pathname: '/groups/[groupId]/household', params: { groupId } })}
+      onPress={open}
       accessibilityRole="button"
-      accessibilityLabel={`Home services today. ${summary.text}. Open`}
+      accessibilityLabel={
+        summary.empty
+          ? `Home services. ${summary.text} Add a service`
+          : `Home services today. ${summary.text}.${summary.warning ? ` ${summary.warning}.` : ''} Open`
+      }
       style={({ pressed }) => [
         styles.row,
         { backgroundColor: theme.surfaceAlt, opacity: pressed ? 0.7 : 1 },
       ]}
     >
-      <Icon name="home" color={theme.text} size={20} />
+      <View style={[styles.tile, { backgroundColor: theme.primarySoft }]}>
+        <Icon name="home" color={theme.onPrimarySoft} size={20} />
+      </View>
       <View style={styles.grow}>
-        <AppText variant="label" numberOfLines={1}>
+        <AppText variant="label" style={styles.title}>
+          Home services
+        </AppText>
+        <AppText variant="caption" color={theme.muted} numberOfLines={2}>
           {summary.text}
         </AppText>
-        {summary.changed ? (
-          <AppText variant="caption" color={theme.warning}>
-            A posted bill changed
+        {summary.warning ? (
+          <AppText variant="caption" color={theme.warning} numberOfLines={1}>
+            {summary.warning}
           </AppText>
         ) : null}
       </View>
-      <Icon name="chevronRight" color={theme.muted} size={18} />
+      {summary.empty ? (
+        <AppText variant="label" color={theme.primary}>
+          Add
+        </AppText>
+      ) : (
+        <Icon name="chevronRight" color={theme.muted} size={18} />
+      )}
     </Pressable>
   );
 }
@@ -61,11 +76,13 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     borderRadius: 16,
     paddingHorizontal: 14,
-    minHeight: 48,
-    paddingVertical: 8,
+    minHeight: 56,
+    paddingVertical: 10,
   },
+  tile: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   grow: { flex: 1, minWidth: 0 },
+  title: { fontWeight: '600' },
 });

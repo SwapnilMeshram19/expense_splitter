@@ -6,7 +6,7 @@ import { ALL_WEEKDAYS, dayState, type ServiceFields } from '@/domain/household';
 import type { GroupSnapshot } from '@/domain/model';
 
 import { initialForm, priceChanged, toFields } from '../serviceForm';
-import { loadHouseholdList, loadServiceMonth } from '../view';
+import { householdSummary, loadHouseholdList, loadServiceMonth } from '../view';
 
 const U1 = 'a0000000-0000-4000-8000-000000000001';
 const G = '90000000-0000-4000-8000-000000000001';
@@ -201,5 +201,33 @@ describe('switching between per unit and monthly', () => {
     const service = { ...group().householdServices[0]!, kind: 'monthly' as const, unit: null };
     expect(dayState(service, '2026-10-05', 250)).toBe('usual');
     expect(dayState(service, '2026-10-05', 0)).toBe('absent');
+  });
+});
+
+describe('the Home services row on the group screen', () => {
+  it('invites to add a service in a group without one (members only)', () => {
+    const s = run(
+      null,
+      'group.create',
+      { id: G, name: 'Flat', myMemberId: ME, myName: 'Asha' },
+      '2026-10-01',
+    );
+    expect(householdSummary(loadHouseholdList(s, U1, '2026-10-05'))).toEqual({
+      empty: true,
+      text: 'Track milk, maid or newspaper, and post the monthly bill here.',
+      warning: null,
+    });
+    expect(
+      householdSummary(loadHouseholdList(s, 'a0000000-0000-4000-8000-000000000009', '2026-10-05')),
+    ).toBeNull();
+  });
+
+  it('shows today and last month’s unposted bill', () => {
+    const summary = householdSummary(loadHouseholdList(group(), U1, '2026-11-02'))!;
+    expect(summary).toEqual({
+      empty: false,
+      text: 'Milk: 1 L as usual',
+      warning: 'Oct bill not posted yet',
+    });
   });
 });

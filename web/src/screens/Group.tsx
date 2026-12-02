@@ -8,7 +8,7 @@ import { MAX_NAME_LENGTH } from '@/domain/names';
 import { describeMyBalance, describeMyExpenseShare } from '@/features/balances/describe';
 import { loadGroupView, type HistoryRow } from '@/features/groups/loadGroupView';
 import { describeMemberError } from '@/features/groups/messages';
-import { loadHouseholdList } from '@/features/household/view';
+import { householdSummary, loadHouseholdList } from '@/features/household/view';
 import { createInvite } from '@/features/invites/inviteApi';
 import {
   buildShareMessage,
@@ -333,6 +333,14 @@ export function GroupScreen({ groupId }: { groupId: string }) {
             {people.length} {people.length === 1 ? 'person' : 'people'}
           </p>
         </div>
+        <Link
+          href={`/groups/${groupId}/home`}
+          className="btn small secondary"
+          aria-label="Home services: milk, maid, newspaper"
+        >
+          <Icon name="home" size={18} />
+          <span className="hide-mobile">Home services</span>
+        </Link>
       </div>
 
       <div className="group-layout">
@@ -364,7 +372,7 @@ export function GroupScreen({ groupId }: { groupId: string }) {
 
           {whoOwes}
 
-          <HomeServicesLink groupId={groupId} canEdit={view.canEdit} />
+          <HomeServicesLink groupId={groupId} />
 
           <Card className="hide-mobile">
             <PeopleList view={view} nameOf={nameOf} groupId={groupId} />
@@ -459,43 +467,39 @@ function PeopleList({
 }
 
 /**
- * Home services: today's summary once the group has one ("Milk: 1 L as usual · Maid: Came today"),
- * otherwise a quiet link to start, so trip groups don't get a new card.
+ * The Home services card, under the balance: today's services and last month's bill if it still
+ * needs posting, or, before the first service, an invitation to add one. Same text as the app
+ * (householdSummary).
  */
-function HomeServicesLink({ groupId, canEdit }: { groupId: string; canEdit: boolean }) {
+function HomeServicesLink({ groupId }: { groupId: string }) {
   const today = todayIsoDate();
-  const summary = useData(() => {
-    const list = loadHouseholdList(dataStore().group(groupId), dataStore().planningUserId(), today);
-    if (!list || list.items.length === 0) return null;
-    const active = list.items.filter((i) => i.active);
-    return {
-      text: (active.length > 0 ? active : list.items)
-        .slice(0, 3)
-        .map((i) => `${i.service.name}: ${i.status}`)
-        .join(' · '),
-      changed: list.items.some((i) => i.billChanged),
-    };
-  }, [groupId, today]);
-
-  if (!summary) {
-    return canEdit ? (
-      <Link href={`/groups/${groupId}/home`} className="small muted">
-        Track milk, maid or newspaper in this group
-      </Link>
-    ) : null;
-  }
+  const summary = useData(
+    () =>
+      householdSummary(
+        loadHouseholdList(dataStore().group(groupId), dataStore().planningUserId(), today),
+      ),
+    [groupId, today],
+  );
+  if (!summary) return null;
   return (
     <Card flush>
-      <Link href={`/groups/${groupId}/home`} className="list-row">
+      <Link
+        href={summary.empty ? `/groups/${groupId}/home/new` : `/groups/${groupId}/home`}
+        className="list-row"
+      >
         <span className="tile sw-2" aria-hidden="true">
           <Icon name="home" />
         </span>
         <div className="grow">
           <div className="row-title">Home services</div>
-          <div className="row-sub ellipsis">{summary.text}</div>
-          {summary.changed ? <div className="row-sub warning">A posted bill changed</div> : null}
+          <div className="row-sub">{summary.text}</div>
+          {summary.warning ? <div className="row-sub warning">{summary.warning}</div> : null}
         </div>
-        <Icon name="forward" size={18} />
+        {summary.empty ? (
+          <span className="positive small">Add</span>
+        ) : (
+          <Icon name="forward" size={18} />
+        )}
       </Link>
     </Card>
   );
