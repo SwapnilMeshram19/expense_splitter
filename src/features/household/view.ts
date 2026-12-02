@@ -15,6 +15,7 @@ import {
   isScheduled,
   marksByDate,
   MARK_FUTURE_DAYS,
+  MARK_PAST_DAYS,
   addDays,
   monthEnd,
   monthOf,
@@ -41,8 +42,10 @@ export interface ServiceToday {
   status: string;
   /** This month so far. */
   monthAmount: number;
-  /** The posted bill for this month differs from the marks. */
+  /** Days already covered by this month's posted bill were changed since it was posted. */
   billChanged: boolean;
+  /** Last month's bill, while it still needs posting (or re-posting): the month-end reminder. */
+  lastMonth: { month: string; amount: number; posted: boolean } | null;
 }
 
 export interface HouseholdList {
@@ -82,6 +85,34 @@ export const postedExpense = (
   return id ? (snapshot.expenses.find((e) => e.id === id) ?? null) : null;
 };
 
+export type PostedState =
+  /** Not posted (or the posted expense was deleted). */
+  | 'none'
+  /** Matches the bill. */
+  | 'current'
+  /** Matches the days it covered; more days have passed since (posted mid-month). */
+  | 'behind'
+  /** Days it already covered were changed, or the expense was edited by hand. */
+  | 'changed';
+
+/**
+ * How a posted bill compares with the marks. A bill posted mid-month covers the days up to its
+ * date, so the next day isn't a "change": only an edit to a day it already counted is.
+ */
+export function postedState(
+  service: HouseholdService,
+  marks: ReadonlyMap<string, number>,
+  posted: Expense | null,
+  bill: Bill,
+): PostedState {
+  if (!posted) return 'none';
+  if (posted.amountPaise === bill.amountPaise) return 'current';
+  const covered = posted.expenseDate < bill.upTo ? posted.expenseDate : bill.upTo;
+  const atPosting = computeBill(service, marks, bill.month, covered);
+  if (posted.amountPaise !== atPosting.amountPaise) return 'changed';
+  return covered < bill.upTo ? 'behind' : 'changed';
+}
+
 /** Days counted for a month's bill: up to today in the current month. */
 export const billUpTo = (month: string, today: string): string =>
   month === monthOf(today) ? today : monthEnd(month);
@@ -101,6 +132,7 @@ export function loadHouseholdList(
     const bill = computeBill(service, marks, month, today);
     const posted = postedExpense(snapshot, service, month);
     return {
+      lastMonth: lastMonthReminder(snapshot, service, marks, today),
       service,
       active: isActiveOn(service, today),
       scheduled: isScheduled(service, today),
@@ -109,10 +141,26 @@ export function loadHouseholdList(
       stored: markValue(snapshot, service.id, today),
       status: statusFor(service, today, qty, today),
       monthAmount: bill.amountPaise,
-      billChanged: posted !== null && posted.amountPaise !== bill.amountPaise,
+      billChanged: postedState(service, marks, posted, bill) === 'changed',
     };
   });
   return { currency: snapshot.group.currency, me: selfMember(snapshot, userId)?.id ?? null, items };
+}
+
+/** Last month's complete bill when it is > 0 and not posted as it stands. */
+function lastMonthReminder(
+  snapshot: GroupSnapshot,
+  service: HouseholdService,
+  marks: ReadonlyMap<string, number>,
+  today: string,
+): ServiceToday['lastMonth'] {
+  const month = addMonths(monthOf(today), -1);
+  if (!billableMonths(service, today).includes(month)) return null;
+  const bill = computeBill(service, marks, month);
+  if (bill.amountPaise <= 0) return null;
+  const posted = postedExpense(snapshot, service, month);
+  if (posted?.amountPaise === bill.amountPaise) return null;
+  return { month, amount: bill.amountPaise, posted: posted !== null };
 }
 
 export interface CalendarDay {
@@ -137,7 +185,9 @@ export interface ServiceMonth {
   bill: Bill | null;
   billText: string[];
   posted: Expense | null;
-  /** The posted expense's amount no longer matches the marks. */
+  /** How the posted expense compares with the marks (see postedState). */
+  postedState: PostedState;
+  /** Kept for callers: postedState === 'changed'. */
   billChanged: boolean;
   canPost: boolean;
   prevMonth: string | null;
@@ -156,6 +206,7 @@ export function loadServiceMonth(
   if (!snapshot || !service) return null;
   const marks = marksByDate(snapshot.householdMarks, service.id);
   const lastEditable = addDays(today, MARK_FUTURE_DAYS);
+  const firstEditable = addDays(today, -MARK_PAST_DAYS);
   const days = datesOfMonth(month).map((date): CalendarDay => {
     const mark = marks.get(date);
     return {
@@ -166,6 +217,7 @@ export function loadServiceMonth(
       isToday: date === today,
       editable:
         isActiveOn(service, date) &&
+        date >= firstEditable &&
         date <= lastEditable &&
         (service.kind === 'per_unit' || isScheduled(service, date)),
     };
@@ -178,6 +230,7 @@ export function loadServiceMonth(
       ? computeBill(service, marks, month, billUpTo(month, today))
       : null;
   const posted = postedExpense(snapshot, service, month);
+  const state = bill ? postedState(service, marks, posted, bill) : posted ? 'current' : 'none';
   const firstMonth = billable[0] ?? monthOf(service.startDate);
   const lastMonth = monthOf(lastEditable);
   const me = selfMember(snapshot, userId)?.id ?? null;
@@ -191,12 +244,9 @@ export function loadServiceMonth(
     bill,
     billText: bill ? billLines(service, bill, snapshot.group.currency) : [],
     posted,
-    billChanged: posted !== null && bill !== null && posted.amountPaise !== bill.amountPaise,
-    canPost:
-      me !== null &&
-      bill !== null &&
-      bill.amountPaise > 0 &&
-      (posted === null || posted.amountPaise !== bill.amountPaise),
+    postedState: state,
+    billChanged: state === 'changed',
+    canPost: me !== null && bill !== null && bill.amountPaise > 0 && state !== 'current',
     prevMonth: month > firstMonth ? addMonths(month, -1) : null,
     nextMonth: month < lastMonth ? addMonths(month, 1) : null,
     unit: service.kind === 'monthly' ? 'day' : unitWord(service.unit),

@@ -6,7 +6,7 @@ import { currentUserId, dataStore } from '@/data';
 import { useData } from '@/data/hooks';
 import { useRefreshControl } from '@/data/useRefreshControl';
 import { formatMoney } from '@/domain/currency';
-import { markId, unitStep, unitWord } from '@/domain/household';
+import { markId, monthLabel, unitStep, unitWord } from '@/domain/household';
 import { saveMark } from '@/features/household/actions';
 import { QtyStepper } from '@/features/household/QtyStepper';
 import { loadHouseholdList, type ServiceToday } from '@/features/household/view';
@@ -32,20 +32,26 @@ export default function HouseholdScreen() {
     [groupId, today],
   );
   const refreshControl = useRefreshControl();
-  const [saving, setSaving] = useState<string | null>(null);
+  // Per service: two cards can save at once.
+  const [saving, setSaving] = useState<ReadonlySet<string>>(new Set());
 
-  const openService = (serviceId: string) =>
+  const openService = (serviceId: string, month?: string) =>
     router.push({
       pathname: '/groups/[groupId]/household/[serviceId]',
-      params: { groupId, serviceId },
+      params: month ? { groupId, serviceId, month } : { groupId, serviceId },
     });
   const addService = () =>
     router.push({ pathname: '/groups/[groupId]/household/edit', params: { groupId } });
 
   const setToday = async (item: ServiceToday, qty: number) => {
-    setSaving(item.service.id);
-    const error = await saveMark(groupId, item.service.id, today, qty === item.usual ? null : qty);
-    setSaving(null);
+    const id = item.service.id;
+    setSaving((s) => new Set(s).add(id));
+    const error = await saveMark(groupId, id, today, qty === item.usual ? null : qty);
+    setSaving((s) => {
+      const next = new Set(s);
+      next.delete(id);
+      return next;
+    });
     if (error) Alert.alert('Couldn’t save', error);
   };
 
@@ -93,9 +99,9 @@ export default function HouseholdScreen() {
                 item={item}
                 currency={view.currency}
                 canEdit={canEdit}
-                busy={saving === item.service.id}
+                busy={saving.has(item.service.id)}
                 queued={dataStore().pendingStatus(markId(item.service.id, today)) === 'queued'}
-                onOpen={() => openService(item.service.id)}
+                onOpen={(month) => openService(item.service.id, month)}
                 onSet={(qty) => setToday(item, qty)}
               />
             ))}
@@ -120,7 +126,7 @@ function ServiceCard({
   canEdit: boolean;
   busy: boolean;
   queued: boolean;
-  onOpen: () => void;
+  onOpen: (month?: string) => void;
   onSet: (qty: number) => Promise<void>;
 }) {
   const theme = useTheme();
@@ -151,7 +157,7 @@ function ServiceCard({
   return (
     <Card style={styles.card}>
       <Pressable
-        onPress={onOpen}
+        onPress={() => onOpen()}
         accessibilityRole="button"
         accessibilityLabel={`${service.name}, ${item.status}, this month ${formatMoney(item.monthAmount, currency)}. Open calendar`}
         style={({ pressed }) => [styles.top, { opacity: pressed ? 0.7 : 1 }]}
@@ -177,6 +183,27 @@ function ServiceCard({
         </View>
         <Icon name="chevronRight" color={theme.muted} size={20} />
       </Pressable>
+
+      {item.lastMonth ? (
+        <Pressable
+          onPress={() => onOpen(item.lastMonth!.month)}
+          accessibilityRole="button"
+          accessibilityLabel={`${monthLabel(item.lastMonth.month)} bill ${formatMoney(item.lastMonth.amount, currency)} ${item.lastMonth.posted ? 'changed' : 'not posted'}. Open`}
+          style={({ pressed }) => [
+            styles.reminder,
+            { borderTopColor: theme.border, opacity: pressed ? 0.7 : 1 },
+          ]}
+        >
+          <AppText variant="label" color={theme.warning} style={styles.grow} numberOfLines={1}>
+            {monthLabel(item.lastMonth.month).split(' ')[0]} bill{' '}
+            {formatMoney(item.lastMonth.amount, currency)}
+            {item.lastMonth.posted ? ' changed since posting' : ' not posted yet'}
+          </AppText>
+          <AppText variant="label" color={theme.primary}>
+            {item.lastMonth.posted ? 'Update' : 'Post'}
+          </AppText>
+        </Pressable>
+      ) : null}
 
       {showControls ? (
         <View style={[styles.controls, { borderTopColor: theme.border }]}>
@@ -223,6 +250,14 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16 },
   grow: { flex: 1, minWidth: 0 },
   right: { alignItems: 'flex-end' },
+  reminder: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 16,
+    minHeight: 44,
+  },
   controls: {
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 16,

@@ -93,7 +93,8 @@ export function priceChanged(
   today: string,
   currency: string,
 ): boolean {
-  if (!service) return false;
+  // A new kind is a new price for every day (see toFields): no "applies from" choice.
+  if (!service || state.kind !== service.kind) return false;
   const parsed = parseAmount(state.priceText, currency);
   return parsed.ok && parsed.minor !== currentRate(service.rates, today);
 }
@@ -119,7 +120,9 @@ export function toFields(
   const start = state.startDate;
 
   let rates = [{ from: start, ratePaise: parsed.minor }];
-  if (service) {
+  // Same kind: keep the price history. Switching between per unit and monthly changes what the
+  // price means (₹30 a litre vs ₹3,000 a month), so old prices can't carry over: one price for all.
+  if (service && service.kind === state.kind) {
     const base = start === service.startDate ? service.rates : withStartDate(service.rates, start);
     const latest = (a: string, b: string) => (a > b ? a : b);
     const from =

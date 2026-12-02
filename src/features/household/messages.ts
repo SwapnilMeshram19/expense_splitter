@@ -55,6 +55,8 @@ export function describeHouseholdError(
         return `The bill is over ${formatMoney(Number(error.max), currency)}. Check the price and quantities.`;
       case 'NOT_FOUND':
         return 'This service no longer exists.';
+      case 'NOT_READY':
+        return 'Home services aren’t switched on on the server yet. Nothing was saved.';
       default: {
         const text = describeExpenseError(error as CommandError<'expense.add'>, nameOf, {
           entry: currency,

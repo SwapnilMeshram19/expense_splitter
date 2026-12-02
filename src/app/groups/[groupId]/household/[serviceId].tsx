@@ -6,7 +6,7 @@ import { currentUserId, dataStore } from '@/data';
 import { runCommand, useData } from '@/data/hooks';
 import { useRefreshControl } from '@/data/useRefreshControl';
 import { formatMoney } from '@/domain/currency';
-import { billDescription, monthLabel, monthOf } from '@/domain/household';
+import { billDescription, isMonth, monthLabel, monthOf } from '@/domain/household';
 import { DaySheet, type DaySheetTarget } from '@/features/household/DaySheet';
 import { nameIn } from '@/features/household/actions';
 import { describeHouseholdError } from '@/features/household/messages';
@@ -25,10 +25,14 @@ import { useTheme } from '@/ui/theme';
 
 /** One service: its month on a calendar (tap a day to change it) and the month's bill. */
 export default function ServiceScreen() {
-  const { groupId, serviceId } = useLocalSearchParams<{ groupId: string; serviceId: string }>();
+  const params = useLocalSearchParams<{ groupId: string; serviceId: string; month?: string }>();
+  const { groupId, serviceId } = params;
   const theme = useTheme();
   const today = todayIsoDate();
-  const [month, setMonth] = useState(monthOf(today));
+  // ?month=YYYY-MM opens a past month (the list's "last month's bill" reminder).
+  const [month, setMonth] = useState(() =>
+    isMonth(params.month) && params.month <= monthOf(today) ? params.month : monthOf(today),
+  );
   const [day, setDay] = useState<DaySheetTarget | null>(null);
   const [posting, setPosting] = useState(false);
   const refreshControl = useRefreshControl();
@@ -126,17 +130,36 @@ export default function ServiceScreen() {
             ))}
 
             {posted ? (
-              <AppText variant="label" color={view.billChanged ? theme.warning : theme.positive}>
-                {view.billChanged
-                  ? `Posted to the group as ${money(posted.amountPaise)}. The days changed since.`
-                  : 'Posted to the group.'}
+              <AppText
+                variant="label"
+                color={
+                  view.postedState === 'changed'
+                    ? theme.warning
+                    : view.postedState === 'behind'
+                      ? theme.muted
+                      : theme.positive
+                }
+              >
+                {view.postedState === 'changed'
+                  ? `Posted as ${money(posted.amountPaise)}. Days it covered were changed since.`
+                  : view.postedState === 'behind'
+                    ? `Posted till ${formatIsoDate(posted.expenseDate)} as ${money(posted.amountPaise)}.`
+                    : 'Posted to the group.'}
               </AppText>
             ) : null}
 
             <View style={styles.actions}>
               {view.canPost ? (
                 <Button
-                  label={posted ? 'Update the posted bill' : 'Post to the group'}
+                  label={
+                    !posted
+                      ? 'Post to the group'
+                      : view.postedState === 'behind'
+                        ? bill.complete
+                          ? 'Update to the full month'
+                          : 'Update to today'
+                        : 'Update the posted bill'
+                  }
                   icon={posted ? 'cloudSync' : 'send'}
                   onPress={() => setPosting(true)}
                   style={styles.grow}

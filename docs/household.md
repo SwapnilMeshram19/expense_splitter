@@ -54,6 +54,36 @@ group, with the month's bill posted to the group as an ordinary expense.
 - In the current month `upTo` is the phone's today (the server allows one day ahead of UTC). When
   marks change after posting, the screens say "bill changed" and offer **Update the posted bill**.
 
+## Saving a day: one at a time
+
+`saveMark` (`src/features/household/actions.ts`) sends changes to the same day one after another.
+`expected` is read only when a save's turn comes, after the previous save of that day has
+settled: read earlier, it would include our own change still on its way, and two quick taps could
+reach the server in the wrong order (a false "someone changed this day", and the day left at the
+older value). Taps that pile up meanwhile collapse into the newest. After a refusal the group is
+refetched, so the other person's mark is on screen, and the taps queued behind it aren't sent.
+
+## Bill status
+
+`postedState` (`src/features/household/view.ts`) compares the posted expense with the marks:
+
+- **current**: same amount.
+- **behind**: posted mid-month; it still matches the days it covered (up to its date). Shown as
+  "Posted till 20 Nov", with **Update to today** / **Update to the full month**. Not a warning.
+- **changed**: a day it covered was changed, or the expense was edited by hand. Shown as a warning.
+
+The list shows last month's bill ("Nov bill ₹900 not posted yet · Post") until it is posted as it
+stands, and opens that month (`?month=YYYY-MM`).
+
+Switching a service between per unit and monthly uses the new price for every day (₹30 a litre
+can't become ₹30 a month for past days).
+
+## If the migration is missing
+
+The `api` function refuses `household.*` commands with `NOT_READY` when the group snapshot has no
+home-services tables, so nothing is half-saved ("Home services aren't switched on on the server
+yet"). Fix: `npm run db:push`.
+
 ## Snapshot size
 
 `group_snapshot` carries live services and their marks from the last 400 days (older days can't be

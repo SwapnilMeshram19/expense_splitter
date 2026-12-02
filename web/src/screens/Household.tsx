@@ -4,7 +4,7 @@
  * (src/domain/household.ts, src/features/household/view.ts), so a bill computes to the same paisa.
  */
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'wouter';
+import { Link, useSearch } from 'wouter';
 
 import { currentUserId, dataStore } from '@/data';
 import { runCommand, useData } from '@/data/hooks';
@@ -12,6 +12,7 @@ import { formatMoney } from '@/domain/currency';
 import {
   billDescription,
   formatQty,
+  isMonth,
   formatQtyWithUnit,
   markId,
   monthLabel,
@@ -174,6 +175,19 @@ function ServiceCard({
         </div>
         <Icon name="forward" size={18} />
       </Link>
+      {item.lastMonth ? (
+        <Link
+          href={`/groups/${groupId}/home/${service.id}?month=${item.lastMonth.month}`}
+          className="list-row"
+        >
+          <span className="grow warning small">
+            {monthLabel(item.lastMonth.month).split(' ')[0]} bill{' '}
+            {formatMoney(item.lastMonth.amount, currency)}
+            {item.lastMonth.posted ? ' changed since posting' : ' not posted yet'}
+          </span>
+          <span className="positive small">{item.lastMonth.posted ? 'Update' : 'Post'}</span>
+        </Link>
+      ) : null}
       {showControls ? (
         <div className="service-controls">
           {monthly ? (
@@ -223,7 +237,11 @@ const SPOKEN: Record<CalendarDay['state'], string> = {
 
 export function ServiceScreen({ groupId, serviceId }: { groupId: string; serviceId: string }) {
   const today = todayIsoDate();
-  const [month, setMonth] = useState(monthOf(today));
+  // ?month=YYYY-MM opens a past month (the list's "last month's bill" reminder).
+  const asked = new URLSearchParams(useSearch()).get('month');
+  const [month, setMonth] = useState(() =>
+    isMonth(asked) && asked <= monthOf(today) ? asked : monthOf(today),
+  );
   const [selected, setSelected] = useState<CalendarDay | null>(null);
   const [posting, setPosting] = useState(false);
   const view = useData(
@@ -369,10 +387,20 @@ export function ServiceScreen({ groupId, serviceId }: { groupId: string; service
               ))}
             </ul>
             {posted ? (
-              <p className={`small ${view.billChanged ? 'warning' : 'positive'}`}>
-                {view.billChanged
-                  ? `Posted to the group as ${money(posted.amountPaise)}. The days changed since.`
-                  : 'Posted to the group.'}
+              <p
+                className={`small ${
+                  view.postedState === 'changed'
+                    ? 'warning'
+                    : view.postedState === 'behind'
+                      ? 'muted'
+                      : 'positive'
+                }`}
+              >
+                {view.postedState === 'changed'
+                  ? `Posted as ${money(posted.amountPaise)}. Days it covered were changed since.`
+                  : view.postedState === 'behind'
+                    ? `Posted till ${formatIsoDate(posted.expenseDate)} as ${money(posted.amountPaise)}.`
+                    : 'Posted to the group.'}
               </p>
             ) : null}
 
@@ -389,7 +417,13 @@ export function ServiceScreen({ groupId, serviceId }: { groupId: string; service
               <div className="row wrap">
                 {view.canPost ? (
                   <button type="button" className="btn" onClick={() => setPosting(true)}>
-                    {posted ? 'Update the posted bill' : 'Post to the group'}
+                    {!posted
+                      ? 'Post to the group'
+                      : view.postedState === 'behind'
+                        ? bill.complete
+                          ? 'Update to the full month'
+                          : 'Update to today'
+                        : 'Update the posted bill'}
                   </button>
                 ) : null}
                 {posted ? (

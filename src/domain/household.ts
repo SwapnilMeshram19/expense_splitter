@@ -187,6 +187,9 @@ export type DayState = 'off' | 'usual' | 'absent' | 'more' | 'less';
 /** How a day looks on the calendar. */
 export function dayState(s: HouseholdService, date: string, mark: number | undefined): DayState {
   const usual = usualQty(s, date);
+  // Monthly: a day is came or absent. A quantity left from when this was a per-unit service
+  // counts as came (computeBill sees it the same way).
+  if (s.kind === 'monthly' && mark !== undefined && mark > 0) return usual === 0 ? 'off' : 'usual';
   if (mark === undefined || mark === usual) return usual === 0 ? 'off' : 'usual';
   if (mark === 0) return usual === 0 ? 'off' : 'absent';
   return mark > usual ? 'more' : 'less';

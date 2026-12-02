@@ -387,7 +387,10 @@ export class DataStore {
       return { ok: true, entityId, queued: false };
     }
     this.removeOp(op.requestId);
-    if (result.error.code === 'STALE' || result.error.code === 'NOT_FOUND') void this.refreshGroup(op.groupId);
+    // The group changed under this change: show it as it is now, so a retry builds on that.
+    // MARK_CONFLICT: someone else marked the same day (their mark must be on screen before
+    // "check it and try again" makes sense).
+    if (['STALE', 'NOT_FOUND', 'MARK_CONFLICT'].includes(result.error.code)) await this.refreshGroup(op.groupId);
     return { ok: false, error: result.error };
   }
 

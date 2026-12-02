@@ -105,6 +105,12 @@ async function runCommand(userId: string, req: CommandRequest): Promise<CommandR
   if (state.error) return failure(requestId, 'SERVER');
   const { exists, snapshot } = state.data as { exists: boolean; snapshot: WireGroupSnapshot | null };
   if (cmd.op === 'group.create' && exists) return failure(requestId, 'ID_TAKEN');
+  // Home services need migration 20261102120000. Without it the older apply layer would store the
+  // history entry and silently drop the service or the day: refuse instead, so it shows.
+  if (cmd.op.startsWith('household.') && snapshot && !Array.isArray(snapshot.household_services)) {
+    console.error('household tables missing: run npm run db:push');
+    return failure(requestId, 'NOT_READY');
+  }
 
   const plan = planCommand(snapshot ? snapshotFromWire(snapshot) : null, {
     userId,
