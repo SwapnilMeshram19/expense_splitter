@@ -306,3 +306,45 @@ export function householdSummary(list: HouseholdList | null): HouseholdSummary |
         : null,
   };
 }
+
+export interface HomeServicesGroup {
+  groupId: string;
+  groupName: string;
+  text: string;
+  warning: string | null;
+}
+
+export interface HomeServicesOverview {
+  /** Groups with services: today's line each, the ones needing attention first. */
+  groups: HomeServicesGroup[];
+  /** Groups I can edit that have no service yet (where "Add" can go). */
+  addTo: { id: string; name: string }[];
+}
+
+/**
+ * Home services across all my groups, for the Home page (app and web). Same lines as each
+ * group's row (householdSummary), so the two never disagree.
+ */
+export function homeServicesOverview(
+  snapshots: readonly GroupSnapshot[],
+  userId: string,
+  today: string,
+): HomeServicesOverview {
+  const groups: HomeServicesGroup[] = [];
+  const addTo: HomeServicesOverview['addTo'] = [];
+  for (const snapshot of snapshots) {
+    const summary = householdSummary(loadHouseholdList(snapshot, userId, today));
+    if (!summary) continue;
+    if (summary.empty) addTo.push({ id: snapshot.group.id, name: snapshot.group.name });
+    else
+      groups.push({
+        groupId: snapshot.group.id,
+        groupName: snapshot.group.name,
+        text: summary.text,
+        warning: summary.warning,
+      });
+  }
+  // Stable sort: needing attention first, otherwise the order Home lists the groups in.
+  groups.sort((a, b) => Number(b.warning !== null) - Number(a.warning !== null));
+  return { groups, addTo };
+}

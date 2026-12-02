@@ -1,15 +1,19 @@
+import { useState } from 'react';
 import { Link } from 'wouter';
 
 import { dataStore } from '@/data';
 import { useData, useDataStatus } from '@/data/hooks';
 import { formatMoney, formatMoneyList } from '@/domain/currency';
 import { describeMyBalance } from '@/features/balances/describe';
+import { homeServicesOverview } from '@/features/household/view';
 import { loadOverview } from '@/features/overview/loadOverview';
+import { todayIsoDate } from '@/lib/dates';
 
 import { hasAccount, useAuth } from '../platform/auth';
 import { refreshNow } from '../platform/data';
+import { hideHomeServicesHint, homeServicesHintHidden } from '../platform/prefs';
 import { useScreenOpen } from '../ui/hooks';
-import { Avatar, Icon, Spinner } from '../ui/kit';
+import { Avatar, Card, CardHead, Icon, Spinner } from '../ui/kit';
 import { Landing } from './Landing';
 
 export function HomeScreen() {
@@ -57,6 +61,8 @@ export function HomeScreen() {
         </div>
       </div>
 
+      <HomeServices />
+
       <div className="page-head">
         <h2 className="grow">Your groups</h2>
         <button
@@ -100,9 +106,82 @@ export function HomeScreen() {
         })}
       </div>
 
-      <Link href="/join" className="btn ghost">
-        Join a group with a code
-      </Link>
+      <div className="row wrap">
+        <Link href="/join" className="btn ghost">
+          Join a group with a code
+        </Link>
+        <Link href="/intro" className="btn ghost">
+          <Icon name="info" size={18} /> About the app
+        </Link>
+      </div>
     </>
+  );
+}
+
+/**
+ * Today's home services across my groups (same lines as each group's row and the app's Home),
+ * or, before the first service, a dismissible invitation with a link per group.
+ */
+function HomeServices() {
+  const today = todayIsoDate();
+  const overview = useData(
+    () => homeServicesOverview(dataStore().groups(), dataStore().planningUserId(), today),
+    [today],
+  );
+  const [hidden, setHidden] = useState(homeServicesHintHidden);
+
+  if (overview.groups.length > 0) {
+    return (
+      <Card flush>
+        <CardHead title="Home services today" />
+        {overview.groups.map((g) => (
+          <Link key={g.groupId} href={`/groups/${g.groupId}/home`} className="list-row">
+            <span className="tile sw-2" aria-hidden="true">
+              <Icon name="home" />
+            </span>
+            <div className="grow">
+              <div className="row-title ellipsis">{g.groupName}</div>
+              <div className="row-sub">{g.text}</div>
+              {g.warning ? <div className="row-sub warning">{g.warning}</div> : null}
+            </div>
+            <Icon name="forward" size={18} />
+          </Link>
+        ))}
+      </Card>
+    );
+  }
+
+  if (overview.addTo.length === 0 || hidden) return null;
+  return (
+    <Card>
+      <div className="row">
+        <span className="tile sw-2" aria-hidden="true">
+          <Icon name="home" />
+        </span>
+        <div className="grow">
+          <div className="row-title">Home services</div>
+          <div className="row-sub">
+            Track milk, maid or newspaper, and post the monthly bill to a group.
+          </div>
+        </div>
+      </div>
+      <div className="row wrap">
+        {overview.addTo.slice(0, 3).map((g) => (
+          <Link key={g.id} href={`/groups/${g.id}/home/new`} className="btn small secondary">
+            <Icon name="plus" size={16} /> Add to {g.name}
+          </Link>
+        ))}
+        <button
+          type="button"
+          className="btn small ghost"
+          onClick={() => {
+            hideHomeServicesHint();
+            setHidden(true);
+          }}
+        >
+          Not now
+        </button>
+      </div>
+    </Card>
   );
 }

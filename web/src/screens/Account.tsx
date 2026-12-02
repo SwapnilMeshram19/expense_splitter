@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link } from 'wouter';
 
 import { useDataStatus } from '@/data/hooks';
 import {
@@ -14,7 +15,7 @@ import { saveWithGoogle, sendEmailCode, signOut, useAuth, verifyEmailCode } from
 import { googleClientId, renderGoogleButton } from '../platform/googleIdentity';
 import { getSelfName, setSelfName } from '../platform/prefs';
 import { useScreenOpen } from '../ui/hooks';
-import { Card, ErrorText, Field, Spinner } from '../ui/kit';
+import { Card, ErrorText, Field, Icon, Spinner } from '../ui/kit';
 
 function GoogleButton({ onDone }: { onDone: (error: string | null) => void }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -237,6 +238,19 @@ export function AccountScreen() {
 
       <Card>
         <YourName />
+      </Card>
+
+      <Card flush>
+        <Link href="/intro" className="list-row">
+          <span className="tile sw-2" aria-hidden="true">
+            <Icon name="info" />
+          </span>
+          <div className="grow">
+            <div className="row-title">About the app</div>
+            <div className="row-sub">Everything Expense Splitter does, in one page</div>
+          </div>
+          <Icon name="forward" size={18} />
+        </Link>
       </Card>
 
       <p className="small muted">

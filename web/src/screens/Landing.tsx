@@ -69,9 +69,9 @@ const FEATURES: { icon: Parameters<typeof Icon>[0]['name']; title: string; text:
     text: 'Open your UPI app with the amount filled in, or scan a QR code from your computer.',
   },
   {
-    icon: 'cloud',
-    title: 'Works on patchy networks',
-    text: 'New expenses are kept on your device and sent as soon as you’re back online.',
+    icon: 'home',
+    title: 'Home services',
+    text: 'Track milk, maid or newspaper by the day and post the monthly bill to your flat’s group.',
   },
   {
     icon: 'person',
@@ -106,7 +106,9 @@ export function Landing() {
               I have an invite code
             </Link>
           </div>
-          <p className="small muted">Free. No sign-up needed to start.</p>
+          <p className="small muted">
+            Free. No sign-up needed to start. <Link href="/intro">See everything it does</Link>
+          </p>
         </div>
 
         <figure className="demo" aria-label="Example: a weekend trip split four ways">

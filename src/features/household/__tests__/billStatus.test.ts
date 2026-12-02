@@ -6,7 +6,12 @@ import { ALL_WEEKDAYS, dayState, type ServiceFields } from '@/domain/household';
 import type { GroupSnapshot } from '@/domain/model';
 
 import { initialForm, priceChanged, toFields } from '../serviceForm';
-import { householdSummary, loadHouseholdList, loadServiceMonth } from '../view';
+import {
+  homeServicesOverview,
+  householdSummary,
+  loadHouseholdList,
+  loadServiceMonth,
+} from '../view';
 
 const U1 = 'a0000000-0000-4000-8000-000000000001';
 const G = '90000000-0000-4000-8000-000000000001';
@@ -228,6 +233,60 @@ describe('the Home services row on the group screen', () => {
       empty: false,
       text: 'Milk: 1 L as usual',
       warning: 'Oct bill not posted yet',
+    });
+  });
+});
+
+describe('Home services on the Home page', () => {
+  const G2 = '90000000-0000-4000-8000-000000000002';
+  const emptyGroup = () =>
+    run(
+      null,
+      'group.create',
+      { id: G2, name: 'Office', myMemberId: ME, myName: 'Asha' },
+      '2026-10-01',
+    );
+
+  it('lists groups with services, needing attention first, and where to add one', () => {
+    const posted = post(group(), '2026-11-01', '2026-10', '2026-10-31', E1);
+    const overview = homeServicesOverview([emptyGroup(), posted], U1, '2026-11-02');
+    expect(overview.groups).toEqual([
+      { groupId: G, groupName: 'Flat', text: 'Milk: 1 L as usual', warning: null },
+    ]);
+    expect(overview.addTo).toEqual([{ id: G2, name: 'Office' }]);
+  });
+
+  it('puts an unposted bill first', () => {
+    const quiet = run(
+      run(
+        null,
+        'group.create',
+        { id: G2, name: 'Office', myMemberId: ME, myName: 'Asha' },
+        '2026-10-01',
+      ),
+      'household.create',
+      {
+        groupId: G2,
+        id: '70000000-0000-4000-8000-000000000002',
+        ...milk,
+        startDate: '2026-11-01',
+        rates: [{ from: '2026-11-01', ratePaise: 3000 }],
+      },
+      '2026-11-01',
+    );
+    const overview = homeServicesOverview([quiet, group()], U1, '2026-11-02');
+    expect(overview.groups.map((g) => [g.groupName, g.warning])).toEqual([
+      ['Flat', 'Oct bill not posted yet'],
+      ['Office', null],
+    ]);
+  });
+
+  it('offers nothing in groups I can’t edit', () => {
+    expect(
+      homeServicesOverview([emptyGroup()], 'a0000000-0000-4000-8000-000000000009', '2026-11-02'),
+    ).toEqual({
+      groups: [],
+      addTo: [],
     });
   });
 });

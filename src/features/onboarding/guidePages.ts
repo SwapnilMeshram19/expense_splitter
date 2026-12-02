@@ -32,7 +32,7 @@ export const GUIDE_PAGES: readonly GuidePage[] = [
     points: [
       { icon: 'check', text: 'Equally, exact amounts, percentages or shares' },
       { icon: 'camera', text: 'Attach a photo of the bill' },
-      { icon: 'cloudOff', text: 'Works offline, syncs when you’re back' },
+      { icon: 'home', text: 'Track milk, maid or newspaper too' },
     ],
   },
   {

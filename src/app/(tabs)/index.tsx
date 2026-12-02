@@ -13,6 +13,7 @@ import { formatMoney, type CurrencyCode } from '@/domain/currency';
 import { AdSlot } from '@/features/ads/AdSlot';
 import { shouldShowHomeAd } from '@/features/ads/adPolicy';
 import { useApprox } from '@/features/fx/useApprox';
+import { HomeServicesCard } from '@/features/household/HomeServicesCard';
 import { shouldShowGuide } from '@/features/onboarding/guide';
 import { loadOverview, type GroupSummary, type Overview } from '@/features/overview/loadOverview';
 import { useRegionPreference } from '@/features/region/regionPreference';
@@ -52,7 +53,7 @@ export default function HomeScreen() {
   );
 
   // First launch with no groups (once the server has answered): the short guide, once
-  // (Account → How it works reopens it).
+  // (Account → Quick guide reopens it).
   const groupCount = overview.groups.length;
   useEffect(() => {
     if (status.loadedFromServer && shouldShowGuide(appContext, groupCount)) router.push('/welcome');
@@ -90,7 +91,19 @@ export default function HomeScreen() {
         // One quiet ad below the groups, only once there's a group. Never on any form or payment
         // screen.
         ListFooterComponent={
-          shouldShowHomeAd(overview.groups.length) ? <AdSlot placement="home" style={styles.ad} /> : null
+          overview.groups.length > 0 ? (
+            <>
+              <Button
+                label="About the app"
+                icon="info"
+                size="sm"
+                variant="soft"
+                onPress={() => router.push('/intro')}
+                style={styles.about}
+              />
+              {shouldShowHomeAd(overview.groups.length) ? <AdSlot placement="home" style={styles.ad} /> : null}
+            </>
+          ) : null
         }
         ItemSeparatorComponent={Separator}
         renderItem={({ item }) =>
@@ -120,6 +133,7 @@ function ListHeader({
     <View style={styles.headerBlock}>
       <Greeting />
       <BalanceCard overview={overview} theme={theme} approx={approx} />
+      <HomeServicesCard />
       <View style={styles.sectionRow}>
         <AppText variant="heading" accessibilityRole="header" style={styles.grow}>
           Your groups
@@ -416,11 +430,11 @@ function EmptyState() {
           />
         </View>
         <Button
-          label="How it works"
-          icon="help"
+          label="See everything it does"
+          icon="info"
           size="sm"
           variant="soft"
-          onPress={() => router.push('/welcome')}
+          onPress={() => router.push('/intro')}
           style={styles.howItWorks}
         />
       </Card>
@@ -497,6 +511,7 @@ const styles = StyleSheet.create({
   budget: { marginTop: 6 },
   separator: { height: 10 },
   ad: { marginTop: 18 },
+  about: { alignSelf: 'center', marginTop: 18 },
   subheading: { fontWeight: '600', paddingTop: 10 },
   settledBadge: {
     flexDirection: 'row',

@@ -213,7 +213,13 @@ export type IconName =
   | 'home'
   | 'forward'
   | 'minus'
-  | 'edit';
+  | 'edit'
+  | 'info'
+  | 'receipt'
+  | 'rupee'
+  | 'lock'
+  | 'repeat'
+  | 'monitor';
 
 /** Tiny inline icons (no icon font download). */
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
@@ -234,6 +240,12 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     forward: 'M9 6l6 6-6 6',
     minus: 'M5 12h14',
     edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
+    info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5h.01',
+    receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3',
+    rupee: 'M7 4h10M7 8h10M8 4h1a4 4 0 0 1 0 8H8l7 8',
+    lock: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',
+    repeat: 'M17 3l3 3-3 3M4 12V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 12v3a3 3 0 0 1-3 3H4',
+    monitor: 'M3 5h18v11H3zM8 20h8M12 16v4',
   };
   return (
     <svg

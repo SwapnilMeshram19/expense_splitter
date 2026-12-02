@@ -33,6 +33,9 @@ const ServiceScreen = lazy(() =>
 const HouseholdEditScreen = lazy(() =>
   import('./screens/HouseholdEdit').then((m) => ({ default: m.HouseholdEditScreen })),
 );
+const IntroScreen = lazy(() =>
+  import('./screens/Intro').then((m) => ({ default: m.IntroScreen })),
+);
 const SettleScreen = lazy(() =>
   import('./screens/Settle').then((m) => ({ default: m.SettleScreen })),
 );
@@ -55,6 +58,9 @@ function TopBar() {
           <span>Expense Splitter</span>
         </Link>
         <span className="spacer" />
+        <Link href="/intro" className="icon-btn" aria-label="About the app">
+          <Icon name="info" />
+        </Link>
         <Link
           href="/account"
           className="icon-btn"
@@ -164,6 +170,9 @@ export function App() {
                 <AccountScreen />
               </div>
             </Route>
+            <Route path="/intro">
+              <IntroScreen />
+            </Route>
             <Route path="/pending">
               <div className="narrow">
                 <PendingScreen />
@@ -180,6 +189,7 @@ export function App() {
         </Suspense>
       </main>
       <footer className="footer">
+        <Link href="/intro">About the app</Link>
         <a href="/privacy/">Privacy</a>
         <a href="mailto:support@ssoftapp.in">Contact support</a>
       </footer>

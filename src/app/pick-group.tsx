@@ -1,5 +1,5 @@
 import { FlashList } from '@shopify/flash-list';
-import { router } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,14 +17,19 @@ const load = () => {
   return editableGroups(store.groups(), store.planningUserId());
 };
 
-/** Opened by the centre "+" when there are several groups. Read-only groups aren't offered. */
+/**
+ * Opened by the centre "+" when there are several groups, and by Home's "Add a service"
+ * (`?for=home`). Read-only groups aren't offered.
+ */
 export default function PickGroupScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const groups = useData(load);
+  const forHome = useLocalSearchParams<{ for?: string }>().for === 'home';
 
   return (
     <View style={styles.container}>
+      {forHome ? <Stack.Screen options={{ title: 'Add a service to' }} /> : null}
       <FlashList
         data={groups}
         keyExtractor={(group) => group.id}
@@ -40,7 +45,11 @@ export default function PickGroupScreen() {
             accessibilityRole="button"
             onPress={() =>
               // replace: Back from the expense form returns to where "+" was tapped, not this list.
-              router.replace({ pathname: '/groups/[groupId]/expenses/new', params: { groupId: item.id } })
+              router.replace(
+                forHome
+                  ? { pathname: '/groups/[groupId]/household/edit', params: { groupId: item.id } }
+                  : { pathname: '/groups/[groupId]/expenses/new', params: { groupId: item.id } },
+              )
             }
             style={({ pressed }) => [styles.row, { borderBottomColor: theme.border, opacity: pressed ? 0.7 : 1 }]}
           >

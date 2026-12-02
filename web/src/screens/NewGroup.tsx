@@ -79,7 +79,7 @@ export function NewGroupScreen() {
             className="input"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Goa trip, Flat 302…"
+            placeholder="e.g. Trip, Flatmates, Office lunch"
             maxLength={MAX_NAME_LENGTH}
             autoFocus
             required

@@ -1333,3 +1333,46 @@ details.settled > summary::-webkit-details-marker {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
+/* ── About the app (/intro) ───────────────────────────────────────── */
+
+.intro-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.intro-points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.intro-points li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.intro-points li > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--primary);
+}
+
+.app-only {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}

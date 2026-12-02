@@ -23,7 +23,7 @@ import { useTheme, type Theme } from '@/ui/theme';
 
 /**
  * First-run guide: four swipeable pages, then "Create a group" / "Join a group". Opened by Home
- * once per install (see onboarding/guide.ts) and again from Account → How it works.
+ * once per install (see onboarding/guide.ts) and again from Account → Quick guide.
  *
  * Plain FlatList paging, static icons, no animation library: smooth on low-end phones.
  */
@@ -100,6 +100,12 @@ export default function WelcomeScreen() {
               onPress={() => router.replace('/join')}
             />
             <Button label="Look around first" variant="soft" onPress={close} />
+            <Button
+              label="See everything it does"
+              size="sm"
+              variant="soft"
+              onPress={() => router.replace('/intro')}
+            />
           </>
         ) : (
           <Button label="Next" icon="arrowForward" size="lg" onPress={() => goTo(index + 1)} />

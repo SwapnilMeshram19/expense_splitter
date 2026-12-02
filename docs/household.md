@@ -5,6 +5,9 @@ group, with the month's bill posted to the group as an ordinary expense.
 
 ## Where to find it
 
+- **Home page (app and web):** *Home services today*, one line per group with services, those
+  with a bill to post first (`homeServicesOverview`). Before the first service, an invitation to
+  add one (*Not now* hides it on that phone / browser).
 - **App:** a *Home services* row on every group screen, under the balance card (before the first
   service: "Track milk, maid or newspaper…" → Add, which opens the add form). Also in group
   settings.
