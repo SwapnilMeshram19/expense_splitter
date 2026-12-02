@@ -406,7 +406,7 @@ function SaveAccountCard({ notice, offline }: { notice: string | null; offline: 
           </AppText>
           <AppText variant="label" color={theme.muted}>
             {offline
-              ? 'You’re offline. Your groups are saved once you connect.'
+              ? 'You’re offline. Connect to the internet to start saving.'
               : 'Keep your groups if you change or reset your phone. Already have an account? Sign in to it: your groups here move across.'}
           </AppText>
 

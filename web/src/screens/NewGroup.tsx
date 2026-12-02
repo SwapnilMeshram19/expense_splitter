@@ -12,6 +12,7 @@ import {
 import { MAX_NAME_LENGTH } from '@/domain/names';
 import { describeGroupError } from '@/features/groups/messages';
 import { newId } from '@/lib/newId';
+import { useRowId } from '@/lib/useRowId';
 
 import { ensureAccount } from '../platform/auth';
 import { getSelfName, setSelfName } from '../platform/prefs';
@@ -33,6 +34,8 @@ export function NewGroupScreen() {
   const [currency, setCurrency] = useState<CurrencyCode>(DEFAULT_CURRENCY);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const groupRow = useRowId();
+  const meRow = useRowId();
 
   const setPerson = (key: string, value: string) => {
     setPeople((list) => {
@@ -50,11 +53,11 @@ export function NewGroupScreen() {
     // Makes the anonymous account if this is the first thing the visitor does. Offline it can't,
     // and the group waits in the queue until it can.
     await ensureAccount();
-    const groupId = newId();
+    const groupId = groupRow.get();
     const result = await runCommand('group.create', {
       id: groupId,
       name,
-      myMemberId: newId(),
+      myMemberId: meRow.get(),
       myName: myName.trim(),
       members: people
         .filter((p) => p.name.trim() !== '')

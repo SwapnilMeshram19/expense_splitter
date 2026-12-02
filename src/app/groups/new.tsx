@@ -11,6 +11,7 @@ import { MAX_NAME_LENGTH } from '@/domain/names';
 import { describeGroupError } from '@/features/groups/messages';
 import { getMyPayDetails } from '@/features/payments/myPayDetails';
 import { newId } from '@/lib/newId';
+import { useRowId } from '@/lib/useRowId';
 import { getRegionPreference } from '@/features/region/regionPreference';
 import { AppText } from '@/ui/AppText';
 import { Button } from '@/ui/Button';
@@ -41,16 +42,18 @@ export default function NewGroupScreen() {
   const addPerson = () => setPeople((list) => [...list, { key: nextKey.current++, name: '' }]);
 
   const [saving, setSaving] = useState(false);
+  const groupRow = useRowId();
+  const meRow = useRowId();
   const submit = async () => {
     if (saving) return;
-    const groupId = newId();
+    const groupId = groupRow.get();
     // Your saved payment details (Account) go into the new group, so friends can pay you back.
     const mine = getMyPayDetails(appContext);
     setSaving(true);
     const result = await runCommand('group.create', {
       id: groupId,
       name: groupName,
-      myMemberId: newId(),
+      myMemberId: meRow.get(),
       myName: selfName,
       members: people.filter((p) => p.name.trim() !== '').map((p) => ({ id: newId(), name: p.name })),
       currency,

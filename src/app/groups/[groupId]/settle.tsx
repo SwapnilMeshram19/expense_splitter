@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView, KeyboardToolbar } from 'react-native-keyboard-controller';
 
 import { runCommand } from '@/data/hooks';
-import { newId } from '@/lib/newId';
+import { useRowId } from '@/lib/useRowId';
 
 import { SETTLEMENT_METHODS, type SettlementMethod } from '@/domain/model';
 import {
@@ -110,6 +110,7 @@ function SettleForm({ setup, params }: { setup: ReadySetup; params: SettleParams
   };
 
   const [saving, setSaving] = useState(false);
+  const paymentRow = useRowId();
   const save = async () => {
     if (!parsed.ok) {
       setError('Enter a valid amount.');
@@ -119,7 +120,7 @@ function SettleForm({ setup, params }: { setup: ReadySetup; params: SettleParams
     setSaving(true);
     const result = await runCommand('settlement.add', {
       groupId: params.groupId,
-      id: newId(),
+      id: paymentRow.get(),
       fromMemberId: fromId,
       toMemberId: toId,
       amountPaise: parsed.minor,

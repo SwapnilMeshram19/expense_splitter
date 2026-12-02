@@ -18,7 +18,7 @@ import {
 } from '@/features/invites/messages';
 import { METHOD_LABELS } from '@/features/settlements/messages';
 import { todayIsoDate } from '@/lib/dates';
-import { newId } from '@/lib/newId';
+import { useRowId } from '@/lib/useRowId';
 
 import { useAuth } from '../platform/auth';
 import { useScreenOpen } from '../ui/hooks';
@@ -124,13 +124,15 @@ function AddPerson({ groupId, currency }: { groupId: string; currency: string })
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const memberRow = useRowId();
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setError(null);
-    const result = await runCommand('member.add', { groupId, id: newId(), displayName: name });
+    const result = await runCommand('member.add', { groupId, id: memberRow.get(), displayName: name });
     setSaving(false);
     if (!result.ok) return setError(describeMemberError(result.error, currency));
+    memberRow.renew();
     setName('');
   };
   return (

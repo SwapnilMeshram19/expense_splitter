@@ -27,7 +27,7 @@ import {
   type PriceFrom,
   type ServiceFormState,
 } from '@/features/household/serviceForm';
-import { newId } from '@/lib/newId';
+import { useRowId } from '@/lib/useRowId';
 import { formatIsoDate, fromIsoDate, toLocalIsoDate, todayIsoDate } from '@/lib/dates';
 import { AppText } from '@/ui/AppText';
 import { Button } from '@/ui/Button';
@@ -82,6 +82,7 @@ export default function EditServiceScreen() {
   const { service, currency } = setup;
   const [state, setState] = useState<ServiceFormState>(() => initialForm(service, today, currency));
   const [error, setError] = useState<string | null>(null);
+  const serviceRow = useRowId();
   const [busy, setBusy] = useState(false);
   const [showIosDate, setShowIosDate] = useState(false);
   const update = (patch: Partial<ServiceFormState>) => {
@@ -129,7 +130,7 @@ export default function EditServiceScreen() {
           expectedVersion: service.version,
           ...built.fields,
         })
-      : await runCommand('household.create', { groupId, id: newId(), ...built.fields });
+      : await runCommand('household.create', { groupId, id: serviceRow.get(), ...built.fields });
     setBusy(false);
     if (!result.ok) {
       setError(describeHouseholdError(result.error, nameIn(groupId), currency));

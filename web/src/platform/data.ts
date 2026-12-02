@@ -151,6 +151,7 @@ export async function startData(): Promise<void> {
   const setOnline = (now: boolean) => {
     const cameBack = now && !online;
     online = now;
+    store.setOnline(now);
     connectionListeners.forEach((l) => l());
     updateSignals();
     if (cameBack) {

@@ -32,7 +32,7 @@ import {
 import { loadFormSetup, type FormSetup } from '@/features/expenses/loadFormSetup';
 import { describeExpenseError } from '@/features/expenses/messages';
 import { describeCommonFailure } from '@/features/data/messages';
-import { newId } from '@/lib/newId';
+import { useRowId } from '@/lib/useRowId';
 
 import { useScreenOpen } from '../ui/hooks';
 import { Card, ErrorText, Field, Icon, Message, Segmented, Spinner } from '../ui/kit';
@@ -88,6 +88,7 @@ function ExpenseForm({
   const [showProblems, setShowProblems] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const expenseRow = useRowId();
   const members = setup.members;
   const memberIds = useMemo(() => members.map((m) => m.id), [members]);
   const groupCurrency = setup.groupCurrency;
@@ -111,7 +112,7 @@ function ExpenseForm({
           expenseId,
           expectedVersion: setup.expectedVersion,
         })
-      : await runCommand('expense.add', { ...fields, groupId, id: newId() });
+      : await runCommand('expense.add', { ...fields, groupId, id: expenseRow.get() });
     if (!result.ok) {
       setError(describeExpenseError(result.error, nameOf, { entry, group: groupCurrency }));
       return;

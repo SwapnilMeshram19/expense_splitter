@@ -25,7 +25,7 @@ import { profileFromMetadata } from './profile';
  */
 export type AuthState =
   | { status: 'loading' }
-  /** No account yet and no connection to make one (first launch offline). Saving still queues. */
+  /** No account yet and no connection to make one (first launch offline). Nothing can be saved. */
   | { status: 'offline'; notice: string | null }
   | { status: 'anonymous'; userId: string; notice: string | null }
   | {

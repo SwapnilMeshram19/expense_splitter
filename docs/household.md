@@ -35,9 +35,9 @@ group, with the month's bill posted to the group as an ordinary expense.
 - Marks are never deleted. `qty: null` = back to usual, and the row keeps its version.
 - `expected` is what the day was on this phone. If someone else changed it meanwhile the server
   answers `MARK_CONFLICT` instead of overwriting. If they set the same thing, it's a no-op.
-- **Queueable offline** (the only queued op that changes a row). A refused queued mark stays on
-  *Not saved yet*: **Try again** re-bases it on the current value (keep mine), **Discard** keeps
-  theirs. Never silently overwritten.
+- Needs a connection, like every change. A refused mark from an older version's offline queue
+  stays on *Not saved yet*: **Try again** re-bases it on the current value (keep mine),
+  **Discard** keeps theirs. Never silently overwritten.
 - No history entry per mark (it would flood Activity). Service create / edit / remove are logged.
 - Days can be changed from 366 days back to 62 days ahead (planned absences while travelling).
 
@@ -97,7 +97,7 @@ npm run functions:deploy -- api       # the planner knows the new commands
 ```
 
 Both before releasing the app build: an `api` function that doesn't know the new commands refuses
-the whole request (`INVALID_COMMANDS`), and a queued batch that contains one would show as not
+the whole request (`INVALID_COMMANDS`), and a batch that contains one would show as not
 saved. Old app builds never send or see these tables.
 
 Test: `psql -v ON_ERROR_STOP=1 -f supabase/tests/household_smoke.sql` (rolled back).

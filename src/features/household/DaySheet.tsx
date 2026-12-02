@@ -21,7 +21,7 @@ export interface DaySheetTarget {
 
 /**
  * Change one day. Monthly services: came / absent. Per unit: usual, none, or any amount.
- * Saves on tap and closes; offline it is queued like a new expense.
+ * Saves on tap and closes. Needs a connection, like every change.
  */
 export function DaySheet(props: {
   groupId: string;

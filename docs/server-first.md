@@ -1,7 +1,7 @@
 # Server-first data
 
-The app reads and writes through the server. There is no "save locally, sync later" any more,
-except a small offline queue for new items.
+The app reads and writes through the server. Always online: every change needs a connection.
+Offline, the last-loaded groups stay readable (read-only) and saving says "You're offline".
 
 ## How it works
 
@@ -12,7 +12,7 @@ except a small offline queue for new items.
 | Read RPCs | `supabase/migrations/20261029120000_server_first_api.sql` | `list_groups(p_known)` returns only groups whose `rev` changed; `get_group`; `list_activity` (paged). |
 | API client | `src/api/client.ts` | Typed calls; errors as `ApiError` (`OFFLINE`, `UNAUTHENTICATED`, `BAD_REQUEST`, `SERVER`). |
 | Data store | `src/data/store.ts` | Holds the server's group snapshots, pending ops and the view (snapshots + pending ops re-planned on top). Plain TypeScript, no React Native: the web app reuses it. |
-| Cache | `src/data/sqlitePersistence.ts` (`data-cache.db`) | Last snapshots + the outbox, so the app opens instantly and offline. A cache only: the server is the truth. |
+| Cache | `src/data/sqlitePersistence.ts` (`data-cache.db`) | Last snapshots, so the app opens instantly and stays readable offline. A cache only: the server is the truth. Also holds changes left by an older version's offline queue (sent once, never added to). |
 | Hooks | `src/data/hooks.ts` | `useData`, `useDataStatus`, `useActivity`, `runCommand`. React only (works on web). |
 
 ### Writing
@@ -21,23 +21,26 @@ except a small offline queue for new items.
 
 1. Plans the command locally against the current view. A validation error comes back at once,
    without a network call.
-2. **Queueable ops** (`expense.add`, `settlement.add`, `group.create`, `household.mark`): saved to
-   the outbox, shown immediately, then sent. Offline, they wait and go out on reconnect, app start
-   or refresh. The first three only add rows with client-made UUIDs, so a late send can't clash
-   with anyone else's edit. `household.mark` carries the day's value it was based on: a clash is
-   refused (`MARK_CONFLICT`) and waits on **Not saved yet**, where Try again keeps mine
-   (see `docs/household.md`).
-3. **Everything else** (edits, deletes, members, budgets, rules) needs a connection. The screen
-   waits for the server and shows "You're offline" instead of queuing. This is deliberate: a
-   queued edit could be stale by the time it's sent.
+2. **Offline:** returns `OFFLINE` at once. Nothing is shown or kept; the form keeps what was typed.
+3. **Online:** shown immediately (as "sending"), sent, then the group is refetched.
 4. Every edit carries `expectedVersion`. If someone else changed the row first the server answers
    `STALE`, the app refetches the group and the user retries on fresh data.
 
-A request id makes each command idempotent: a retry after a dropped response returns the stored
-result instead of applying twice (kept for one day).
+**A connection lost mid-save** (Indian mobile data): the request may or may not have arrived.
 
-A queued op the server refuses (e.g. the group was deleted meanwhile) stays visible on the
-**Not saved yet** screen (`/pending`) with **Try again** / **Discard**.
+- The store resends the *same request id* after 1 s and 3 s. The server answers a repeated id with
+  its first answer (kept for one day), so it is never applied twice.
+- Still no answer: `OFFLINE`, and the group is refetched as soon as possible.
+- Forms keep the id of the row they create for as long as they're open (`src/lib/useRowId.ts`).
+  Tapping Save again sends the same expense / payment / group id: if the first tap did arrive,
+  the planner answers `ID_TAKEN` and the store treats it as saved (`createdId` / `hasRow`). No
+  duplicates. (Caveat: an edit made to the form between the two taps is then not applied: the
+  first version was saved. The app opens the group, where it can be edited.)
+
+**Older versions' offline queue:** a phone updated from a build with the queue may still hold
+changes made offline. They are sent once (oldest first) when online and are listed on
+**Not saved yet** (`/pending`) if the server refuses them, with **Try again** / **Discard**.
+Nothing new is ever queued.
 
 ### Reading
 
@@ -57,7 +60,8 @@ Groups you were removed from disappear.
     deletes the anonymous user.
 - Invites need a saved account (an anonymous user can join, but not invite), so a group never
   depends on an account that might be lost.
-- Sign out is only offered for saved accounts and is blocked while items are queued.
+- Sign out is only offered for saved accounts and is blocked while an older version's queued
+  changes are still to send.
 
 ### Anonymous abuse and captcha
 
@@ -109,8 +113,8 @@ The old app keeps working against the same database during the rollout: the migr
 
 ## Free-tier notes
 
-- Each command is one Edge Function invocation (free plan: 500,000/month). Batching is built in:
-  the outbox sends queued ops in one request.
+- Each command is one Edge Function invocation (free plan: 500,000/month). A save cut off
+  mid-way can cost up to two more (the resends).
 - A refresh is one `list_groups` call; unchanged groups return nothing, so egress stays small.
 - Realtime: one private channel per group (first 20), only while the app is in the foreground and online, as before.
 - Anonymous users count toward the 50,000 MAU Auth limit; the cleanup cron keeps that in check.

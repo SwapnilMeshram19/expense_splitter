@@ -5,7 +5,7 @@ import { KeyboardAwareScrollView, KeyboardToolbar } from 'react-native-keyboard-
 
 import { dataStore } from '@/data';
 import { runCommand } from '@/data/hooks';
-import { newId } from '@/lib/newId';
+import { useRowId } from '@/lib/useRowId';
 import {
   formatMoney,
   minorDigits,
@@ -144,6 +144,7 @@ function RequestFlow({ setup, groupId, suggestedMinor }: { setup: Ready; groupId
   const [error, setError] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const recorded = useRef(false);
+  const paymentRow = useRowId();
 
   const parsed = parseAmount(amountText, currency);
   const amountMinor = parsed.ok ? parsed.minor : null;
@@ -170,7 +171,7 @@ function RequestFlow({ setup, groupId, suggestedMinor }: { setup: Ready; groupId
       recorded.current = true;
       const result = await runCommand('settlement.add', {
         groupId,
-        id: newId(),
+        id: paymentRow.get(),
         fromMemberId: payer.id,
         toMemberId: me,
         amountPaise: amountMinor,

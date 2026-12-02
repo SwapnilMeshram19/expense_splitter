@@ -23,7 +23,7 @@ import { ledgerOf, SETTLEMENT_METHODS, type SettlementMethod } from '@/domain/mo
 import { simplifyDebts } from '@/domain/simplify';
 import { buildUpiPayUri, isValidVpa, UPI_P2P_LIMIT_PAISE } from '@/domain/upi';
 import { describeSettlementError, METHOD_LABELS } from '@/features/settlements/messages';
-import { newId } from '@/lib/newId';
+import { useRowId } from '@/lib/useRowId';
 
 import { useScreenOpen } from '../ui/hooks';
 import { Card, ErrorText, Field, Icon, Message, Segmented, Spinner } from '../ui/kit';
@@ -112,6 +112,7 @@ function SettleForm({
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const paymentRow = useRowId();
 
   const nameOf = (id: string) =>
     id === me ? 'You' : (members.find((m) => m.id === id)?.displayName ?? 'Someone');
@@ -138,7 +139,7 @@ function SettleForm({
     setSaving(true);
     const result = await runCommand('settlement.add', {
       groupId,
-      id: newId(),
+      id: paymentRow.get(),
       fromMemberId: from,
       toMemberId: to,
       amountPaise: parsed.minor,

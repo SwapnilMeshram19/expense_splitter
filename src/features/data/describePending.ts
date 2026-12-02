@@ -27,7 +27,8 @@ export function pendingTitle(cmd: Command, currency: string, group?: GroupSnapsh
 
 /** Why it isn't on the server. */
 export function pendingReason(op: PendingOp): string {
-  if (op.status === 'queued') return 'Waiting for internet. Sends on its own.';
+  // Only changes left by an older version's offline queue wait like this.
+  if (op.status === 'queued') return 'Made offline in an older version. Sends when you’re online.';
   if (op.status === 'sending') return 'Sending…';
   if (op.error?.code === 'MARK_CONFLICT') {
     const current = (op.error as { current?: number | null }).current;
@@ -37,14 +38,18 @@ export function pendingReason(op: PendingOp): string {
   return op.error ? (describeCommonFailure(op.error) ?? 'The server didn’t accept it.') : 'The server didn’t accept it.';
 }
 
+/** Offline: groups stay readable from the last load; nothing can be saved. */
+export const OFFLINE_LABEL = 'You’re offline. You can look around; saving needs internet.';
+
 export interface DataStatusView {
   icon: 'cloudUpload' | 'syncProblem' | 'cloudOff';
   tone: 'muted' | 'warning';
   label: string;
 }
 
-/** The header icon: only when something needs the person (refused, or waiting on a dead network). */
+/** The header icon: only when something needs the person (offline, refused, or still to send). */
 export function describeDataStatus(status: DataStatus): DataStatusView | null {
+  if (!status.online) return { icon: 'cloudOff', tone: 'muted', label: OFFLINE_LABEL };
   if (status.failed > 0) {
     return {
       icon: 'syncProblem',

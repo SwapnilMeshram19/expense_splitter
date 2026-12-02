@@ -5,7 +5,7 @@ import { dataStore } from '@/data';
 import { useData, useDataStatus } from '@/data/hooks';
 import { refreshNow } from '@/data/native';
 import { formatTimestamp } from '@/features/activity/describeActivity';
-import { pendingReason, pendingTitle } from '@/features/data/describePending';
+import { OFFLINE_LABEL, pendingReason, pendingTitle } from '@/features/data/describePending';
 import { AppText } from '@/ui/AppText';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -36,9 +36,17 @@ export default function PendingScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Not saved yet' }} />
+      <Stack.Screen options={{ title: status.online ? 'Not saved yet' : 'Offline' }} />
       <ScrollView contentContainerStyle={styles.container}>
-        {ops.length === 0 ? (
+        {!status.online ? (
+          <View style={styles.empty}>
+            <Icon name="cloudOff" color={theme.muted} size={28} />
+            <AppText color={theme.muted} style={styles.center}>
+              {OFFLINE_LABEL}
+            </AppText>
+          </View>
+        ) : null}
+        {ops.length === 0 && status.online ? (
           <View style={styles.empty}>
             <Icon name="cloudDone" color={theme.positive} size={28} />
             <AppText color={theme.muted}>Everything is saved.</AppText>
@@ -75,6 +83,7 @@ export default function PendingScreen() {
 const styles = StyleSheet.create({
   container: { paddingHorizontal: 20, paddingTop: 8, gap: 14, paddingBottom: 48 },
   empty: { alignItems: 'center', gap: 8, marginTop: 24 },
+  center: { textAlign: 'center' },
   card: { gap: 8 },
   actions: { flexDirection: 'row', gap: 10, marginTop: 4 },
   grow: { flex: 1, minWidth: 0 },

@@ -10,7 +10,7 @@ anyone can use it without installing anything.
 | App shell | `web/` (Vite + React + TypeScript) | Its own `package.json` and `node_modules`; the Android build never sees it (Metro `blockList`, root `tsconfig` / ESLint / Jest ignore it). |
 | Shared code | `src/domain`, `src/api`, `src/data`, pure helpers in `src/features` | Imported through the same `@/` alias. A planner, split or rounding change ships to both. |
 | Platform swaps | `web/src/platform/` | `@/lib/supabase` and `@/lib/newId` are aliased to browser versions (`vite.config.ts`, `web/tsconfig.json`). |
-| Cache + queue | `web/src/platform/persistence.ts` | IndexedDB, write-behind (the store's interface is synchronous). |
+| Cache | `web/src/platform/persistence.ts` | IndexedDB, write-behind (the store's interface is synchronous). Readable offline; also holds changes left by an older version's offline queue. |
 | Wiring | `web/src/platform/data.ts` | Same as `src/data/native.ts`: online/offline and tab visibility instead of NetInfo and AppState. |
 | Accounts | `web/src/platform/auth.ts` | Same model as the app. Google via Google Identity Services (ID token, no redirect). |
 | Hosting | Cloudflare Pages, root directory `web` | `web/public/_headers` sets the CSP and caching. No `404.html`, so Pages serves `index.html` for every route (SPA mode). |
@@ -61,11 +61,10 @@ Guard rails:
 
 ### Edge cases
 
-- **Offline:**
-  - New expenses, payments and groups queue in IndexedDB and send on reconnect or the next visit.
-  - Edits and deletes say "You're offline".
-  - Without IndexedDB (some private windows), nothing queues and offline adds are refused.
-- **Two tabs** share the queue. Each may send a queued op once more, which is harmless because the
+- **Offline:** always online, like the app. The last-loaded groups stay readable with a banner;
+  every save says "You're offline". A save cut off mid-way is resent with the same request id,
+  and Save tapped again on the same form can't add a duplicate (see `docs/server-first.md`).
+- **Two tabs** share an older version's leftover queue. Each may send a queued op once more, which is harmless because the
   server answers a repeated request id with its stored result.
 - **Background tabs** close their Realtime channels and refetch when they become visible.
 - **Money** is integer minor units end to end, with the same planner and rounding as the server
@@ -183,7 +182,7 @@ npm run web:check     # typecheck + production build
 | Item | Limit | Notes |
 | ---- | ----- | ----- |
 | Cloudflare Pages | Unlimited requests and bandwidth; 500 builds/month | Build watch paths keep builds to web-relevant commits. |
-| Edge Function calls | 500,000/month, shared with the app | One per save (queued adds go in one batch). |
+| Edge Function calls | 500,000/month, shared with the app | One per save (up to two more when a save is cut off mid-way). |
 | Auth MAU | 50,000 | Web visitors only count once they create or join a group. The nightly cleanup removes idle anonymous users with no group. |
 | Anonymous sign-ins | 30 per hour per IP | Indian mobile networks put many users behind one IP (CGNAT), so watch **Authentication → Users** after launch. If real users hit it, raise the limit (free) in the dashboard's rate limits rather than adding captcha. |
 | Realtime | Concurrent connections | One socket per visible tab, closed when the tab is hidden. |

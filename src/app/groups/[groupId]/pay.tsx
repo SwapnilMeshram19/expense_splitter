@@ -6,7 +6,7 @@ import { KeyboardAwareScrollView, KeyboardToolbar } from 'react-native-keyboard-
 import { dataStore } from '@/data';
 import { runCommand } from '@/data/hooks';
 import { appContext } from '@/db/appContext';
-import { newId } from '@/lib/newId';
+import { useRowId } from '@/lib/useRowId';
 
 import type { SettlementMethod } from '@/domain/model';
 import {
@@ -123,6 +123,7 @@ function PayFlow({ setup, groupId, suggestedMinor }: { setup: Ready; groupId: st
   const awaitingReturn = useRef(false);
   const leftApp = useRef(false);
   const recorded = useRef(false);
+  const paymentRow = useRowId();
 
   const parsed = parseAmount(amountText, currency);
   const amountMinor = parsed.ok ? parsed.minor : null;
@@ -268,7 +269,7 @@ function PayFlow({ setup, groupId, suggestedMinor }: { setup: Ready; groupId: st
       recorded.current = true;
       const result = await runCommand('settlement.add', {
         groupId,
-        id: newId(),
+        id: paymentRow.get(),
         fromMemberId: me,
         toMemberId: payee.id,
         amountPaise: minor,

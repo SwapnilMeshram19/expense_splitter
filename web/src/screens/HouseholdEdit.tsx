@@ -30,7 +30,7 @@ import {
   type ServiceFormState,
 } from '@/features/household/serviceForm';
 import { formatIsoDate, todayIsoDate } from '@/lib/dates';
-import { newId } from '@/lib/newId';
+import { useRowId } from '@/lib/useRowId';
 
 import { useScreenOpen } from '../ui/hooks';
 import { Card, ErrorText, Field, Icon, Message, Segmented, Spinner } from '../ui/kit';
@@ -119,6 +119,7 @@ function ServiceForm({
   const [state, setState] = useState<ServiceFormState>(() => initialForm(service, today, currency));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const serviceRow = useRowId();
   const update = (patch: Partial<ServiceFormState>) => {
     setState((s) => ({ ...s, ...patch }));
     setError(null);
@@ -139,7 +140,7 @@ function ServiceForm({
           expectedVersion: service.version,
           ...built.fields,
         })
-      : await runCommand('household.create', { groupId, id: newId(), ...built.fields });
+      : await runCommand('household.create', { groupId, id: serviceRow.get(), ...built.fields });
     setBusy(false);
     if (!result.ok)
       return setError(describeHouseholdError(result.error, nameIn(groupId), currency));

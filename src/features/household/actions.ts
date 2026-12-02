@@ -21,7 +21,7 @@ interface DayChain {
 const chains = new Map<string, DayChain>();
 
 /**
- * Set one day (null = back to usual). Returns an error text, or null when saved, queued offline,
+ * Set one day (null = back to usual). Returns an error text (offline included), or null when saved
  * or replaced by a newer change to the same day.
  *
  * `expected` (what the day was, so a flatmate's mark is never silently overwritten) is read only

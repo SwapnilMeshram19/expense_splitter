@@ -13,12 +13,15 @@ import { describeExpenseError } from '@/features/expenses/messages';
 import { saveWithReceipt } from '@/features/receipts/saveWithReceipt';
 import { deviceTimeZone } from '@/features/recurring/deviceTimeZone';
 import { describeRuleError } from '@/features/recurring/messages';
-import { newId } from '@/lib/newId';
+import { useRowId } from '@/lib/useRowId';
 import { haptic } from '@/ui/haptics';
 import { useTheme } from '@/ui/theme';
 import { AppText } from '@/ui/AppText';
 
 export default function NewExpenseScreen() {
+  // Same ids on every tap of Save: a tap repeated after a lost answer can't add it twice.
+  const expenseRow = useRowId();
+  const ruleRow = useRowId();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const theme = useTheme();
   const setup = useMemo(() => loadFormSetup(groupId, null), [groupId]);
@@ -41,7 +44,7 @@ export default function NewExpenseScreen() {
    */
   const saveRepeating = async (draft: DraftParts): Promise<string | null> => {
     const { stagedReceipt, repeat, ...fields } = draft;
-    const ruleId = newId();
+    const ruleId = ruleRow.get();
     const rule = await runCommand('recurring.create', {
       groupId,
       id: ruleId,
@@ -77,7 +80,7 @@ export default function NewExpenseScreen() {
       if (message) return message;
     } else {
       const { stagedReceipt, repeat: _repeat, ...fields } = draft;
-      const expenseId = newId();
+      const expenseId = expenseRow.get();
       const result = await saveWithReceipt(stagedReceipt, { groupId, expenseId, nextReceiptId: fields.receiptId }, (receiptId) =>
         runCommand('expense.add', { ...fields, groupId, id: expenseId, receiptId: receiptId ?? fields.receiptId }),
       );

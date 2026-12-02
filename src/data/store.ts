@@ -3,22 +3,26 @@
  * platform pieces are passed in).
  *
  * - `server`: group snapshots exactly as the server last sent them. Never edited locally.
- * - `ops`: changes this device made that the server hasn't confirmed yet (being sent, waiting in
- *   the offline queue, or refused).
+ * - `ops`: changes this device made that the server hasn't confirmed yet (being sent, or refused).
  * - `view`: what screens show = server snapshots with the unconfirmed changes applied, re-planned
  *   with the shared planner every time, so a change always looks exactly like what the server will
  *   store.
  *
  * Saving: run(command) plans it locally (instant validation), shows it at once, sends it, then
- * refetches the group. Offline: new expenses, payments and groups wait in the queue; anything
- * else needs a connection.
+ * refetches the group. Always online: without a connection nothing is saved (OFFLINE); the cached
+ * groups stay readable. A send cut off mid-way is retried with the same request id (the server
+ * never applies one twice), and a Save tapped again on the same form is recognised as saved.
+ *
+ * Builds before this kept an offline queue: changes still waiting in it on a phone are sent once
+ * (oldest first) when online, then the queue is never used again.
  */
 import type { Api, ApiErrorCode, CommandRequest, CommandResult, ServerCommandError } from '@/api/client';
 import { isApiError } from '@/api/client';
 import {
   applyPlan,
   commandGroupId,
-  isQueueable,
+  createdId,
+  hasRow,
   planCommand,
   rebaseCommand,
   type Command,
@@ -51,7 +55,7 @@ export type CommandFailure =
   | { code: 'BAD_REQUEST' };
 
 export type RunResult<K extends CommandOp = CommandOp> =
-  | { ok: true; entityId: string; queued: boolean }
+  | { ok: true; entityId: string }
   | { ok: false; error: CommandError<K> | Exclude<CommandFailure, CommandError> };
 
 export interface SavedState {
@@ -61,7 +65,10 @@ export interface SavedState {
   ops: PendingOp[];
 }
 
-/** Where the app keeps the cache and the queue between launches (absent on the web: memory only). */
+/**
+ * Where the app keeps the cache between launches. `ops` / putOp / deleteOp only carry changes left
+ * in the offline queue by older builds (new changes are never stored).
+ */
 export interface Persistence {
   load(): SavedState | null;
   saveMeta(meta: { userId: string | null; order: string[] }): void;
@@ -84,7 +91,12 @@ export interface DataStoreDeps {
   newId?: () => string;
   /** This device's id, sent with writes so it can ignore the change signal its own write causes. */
   origin?: () => string;
+  /** Waits before resending a save cut off by the network (default 1 s, then 3 s). */
+  retryDelaysMs?: readonly number[];
 }
+
+const RETRY_DELAYS_MS = [1_000, 3_000];
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export interface DataStatus {
   /** The cache (or a first server answer) is in: screens can show data. */
@@ -94,6 +106,9 @@ export interface DataStatus {
   refreshing: boolean;
   lastRefreshAt: number | null;
   error: ApiErrorCode | null;
+  /** A connection as far as the device knows. Offline: groups are read-only. */
+  online: boolean;
+  /** Changes left in an older build's offline queue, still to send. */
   queued: number;
   failed: number;
 }
@@ -127,9 +142,12 @@ export class DataStore {
     refreshing: false,
     lastRefreshAt: null,
     error: null,
+    online: true,
     queued: 0,
     failed: 0,
   };
+  /** Ops that are in persistence (left by an older build's queue): their updates are stored too. */
+  private stored = new Set<string>();
   private version = 0;
   private listeners = new Set<() => void>();
   private refreshedListeners = new Set<() => void>();
@@ -224,10 +242,11 @@ export class DataStore {
       this.order = saved.order;
       // Snapshots cached by an older build lack newer fields (home services…).
       this.server = new Map(saved.groups.map((g) => [g.group.id, normalizeSnapshot(g)]));
-      // Sends that were cut off by the app closing go back to the queue.
+      // Left by an older build's offline queue: sent once when online (flush), never added to.
       this.ops = saved.ops.map((o) => (o.status === 'sending' ? { ...o, status: 'queued' } : o));
+      this.stored = new Set(this.ops.map((o) => o.requestId));
     }
-    this.status = { ...this.status, ready: true };
+    this.status = { ...this.status, ready: true, online: this.deps.network?.isOnline() ?? true };
     this.recompute();
   }
 
@@ -249,6 +268,11 @@ export class DataStore {
     }
     this.deps.persistence?.saveMeta({ userId: this.userId, order: this.order });
     this.recompute();
+  }
+
+  /** The platform's network listener calls this on every change. */
+  setOnline(online: boolean): void {
+    if (online !== this.status.online) this.setStatus({ online });
   }
 
   // ── Refresh from the server ──────────────────────────────────────────
@@ -333,49 +357,54 @@ export class DataStore {
   // ── Writes ───────────────────────────────────────────────────────────
 
   /**
-   * Plan, show, send. Resolves once the server answered (or the change was queued offline).
-   * Validation errors come back before anything is shown.
+   * Plan, show, send. Resolves once the server answered. Validation errors come back before
+   * anything is shown; without a connection nothing is shown or kept (OFFLINE).
    */
   async run<K extends CommandOp>(op: K, input: CommandInputs[K]): Promise<RunResult<K>> {
     const cmd = { op, input } as Command;
     const groupId = commandGroupId(cmd);
     const at = this.now();
     const planned = planCommand(this.view.get(groupId) ?? null, this.planContext(at, 'check'), cmd);
-    if (!planned.ok) return { ok: false, error: planned.error as CommandError<K> };
+    if (!planned.ok) {
+      // Save tapped again after an answer was lost, and the group has been refetched since: the
+      // first tap made it (forms keep the new row's id).
+      const id = createdId(cmd);
+      if (planned.error.code === 'ID_TAKEN' && id && hasRow(this.server.get(groupId) ?? null, id)) {
+        return { ok: true, entityId: id };
+      }
+      return { ok: false, error: planned.error as CommandError<K> };
+    }
     const entityId = planned.plan.entityId;
     const total = Object.values(planned.plan.batch).reduce((n, rows) => n + rows.length, 0);
-    if (total === 0) return { ok: true, entityId, queued: false }; // nothing changed
+    if (total === 0) return { ok: true, entityId }; // nothing changed
+    if (!this.canTalkToServer()) return { ok: false, error: { code: 'OFFLINE' } };
 
     const pending: PendingOp = { requestId: this.newId(), groupId, cmd, at, status: 'sending' };
     this.ops = [...this.ops, pending];
-    // Saved before sending: if the app closes mid-send, the next launch sends it again (the
-    // request id makes that safe).
-    if (isQueueable(op)) this.deps.persistence?.putOp(pending);
     this.recompute();
 
-    if (!this.canTalkToServer()) return this.queueOrFail(pending, entityId) as RunResult<K>;
-
-    // Anything already waiting goes first: this change may build on it.
+    // An older build's queued changes go first: this change may build on them.
     if (this.ops.some((o) => o.status === 'queued')) await this.flush();
 
-    try {
-      const [result] = await this.deps.api.run([this.toRequest(pending)], this.deps.origin?.());
-      return (await this.settle(pending, result!, entityId)) as RunResult<K>;
-    } catch (e) {
-      const code = errorCode(e);
-      if (code === 'OFFLINE') return this.queueOrFail(pending, entityId) as RunResult<K>;
-      this.removeOp(pending.requestId);
-      return { ok: false, error: { code } as Exclude<CommandFailure, CommandError> };
+    const delays = this.deps.retryDelaysMs ?? RETRY_DELAYS_MS;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const [result] = await this.deps.api.run([this.toRequest(pending)], this.deps.origin?.());
+        return (await this.settle(pending, result!, entityId)) as RunResult<K>;
+      } catch (e) {
+        const code = errorCode(e);
+        // Cut off or a server hiccup: the request may or may not have arrived. Resending the same
+        // request id is safe (the server answers a repeat with its first answer, never a 2nd write).
+        const retry = (code === 'OFFLINE' || code === 'SERVER') && attempt < delays.length;
+        if (retry) await sleep(delays[attempt]!);
+        if (retry && this.canTalkToServer()) continue;
+        this.removeOp(pending.requestId);
+        // If it did arrive, the group shows it once refetched (and a Save tapped again is
+        // recognised as saved, above).
+        if (code === 'OFFLINE' || code === 'SERVER') void this.refreshGroup(groupId);
+        return { ok: false, error: { code } as Exclude<CommandFailure, CommandError> };
+      }
     }
-  }
-
-  private queueOrFail(op: PendingOp, entityId: string): RunResult {
-    if (this.deps.persistence && isQueueable(op.cmd.op)) {
-      this.updateOp({ ...op, status: 'queued' });
-      return { ok: true, entityId, queued: true };
-    }
-    this.removeOp(op.requestId);
-    return { ok: false, error: { code: 'OFFLINE' } };
   }
 
   /** Apply a server answer to a sent op. */
@@ -384,9 +413,15 @@ export class DataStore {
       // Keep showing the change until the refetched snapshot has it: no flicker.
       await this.refreshGroup(op.groupId);
       this.removeOp(op.requestId);
-      return { ok: true, entityId, queued: false };
+      return { ok: true, entityId };
     }
     this.removeOp(op.requestId);
+    // A Save tapped again whose first tap did arrive (its answer was lost): already saved.
+    const id = createdId(op.cmd);
+    if (result.error.code === 'ID_TAKEN' && id) {
+      await this.refreshGroup(op.groupId);
+      if (hasRow(this.server.get(op.groupId) ?? null, id)) return { ok: true, entityId: id };
+    }
     // The group changed under this change: show it as it is now, so a retry builds on that.
     // MARK_CONFLICT: someone else marked the same day (their mark must be on screen before
     // "check it and try again" makes sense).
@@ -395,8 +430,9 @@ export class DataStore {
   }
 
   /**
-   * Send what waits in the queue, oldest first. Stops at the first sign of no connection; a change
-   * the server refuses is kept as 'failed' for the person to fix or discard, never dropped silently.
+   * Send what an older build left in the offline queue, oldest first. Stops at the first sign of
+   * no connection; a change the server refuses is kept as 'failed' for the person to fix or
+   * discard, never dropped silently. Nothing new is ever queued.
    */
   flush(): Promise<void> {
     if (!this.canTalkToServer()) return Promise.resolve();
@@ -445,10 +481,15 @@ export class DataStore {
     const op = this.ops.find((o) => o.requestId === requestId);
     if (!op) return;
     const cmd = rebaseCommand(this.server.get(op.groupId) ?? null, op.cmd);
+    const wasStored = this.stored.has(requestId);
     // A new request id: the server remembers its answer to the old one.
     this.removeOp(requestId, false);
-    this.ops = [...this.ops, { ...op, cmd, requestId: this.newId(), status: 'queued', error: undefined }];
-    this.deps.persistence?.putOp(this.ops.at(-1)!);
+    const next: PendingOp = { ...op, cmd, requestId: this.newId(), status: 'queued', error: undefined };
+    this.ops = [...this.ops, next];
+    if (wasStored) {
+      this.stored.add(next.requestId);
+      this.deps.persistence?.putOp(next);
+    }
     this.recompute();
     void this.flush();
   }
@@ -463,13 +504,13 @@ export class DataStore {
 
   private updateOp(op: PendingOp, notify = true): void {
     this.ops = this.ops.map((o) => (o.requestId === op.requestId ? op : o));
-    if (isQueueable(op.cmd.op)) this.deps.persistence?.putOp(op);
+    if (this.stored.has(op.requestId)) this.deps.persistence?.putOp(op);
     if (notify) this.recompute();
   }
 
   private removeOp(requestId: string, notify = true): void {
     this.ops = this.ops.filter((o) => o.requestId !== requestId);
-    this.deps.persistence?.deleteOp(requestId);
+    if (this.stored.delete(requestId)) this.deps.persistence?.deleteOp(requestId);
     if (notify) this.recompute();
   }
 

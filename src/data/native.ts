@@ -105,6 +105,7 @@ export function startData(): () => void {
     const now = state.isConnected !== false && state.isInternetReachable !== false;
     const cameBack = now && !online;
     online = now;
+    store.setOnline(now);
     updateSignals();
     if (cameBack) {
       reconnectListeners.forEach((l) => l());

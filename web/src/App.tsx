@@ -2,7 +2,7 @@ import { lazy, Suspense, useSyncExternalStore } from 'react';
 import { Link, Route, Switch } from 'wouter';
 
 import { useDataStatus } from '@/data/hooks';
-import { describeDataStatus } from '@/features/data/describePending';
+import { describeDataStatus, OFFLINE_LABEL } from '@/features/data/describePending';
 
 import { ensureAccount, useAuth } from './platform/auth';
 import { isOnline, isServerUnreachable, refreshNow, subscribeConnection } from './platform/data';
@@ -82,7 +82,7 @@ function StatusBanners() {
     return (
       <div className="banner warn" role="status">
         <Icon name="cloud" />
-        <span>You’re offline. New expenses and payments wait here and send when you’re back.</span>
+        <span>{OFFLINE_LABEL}</span>
       </div>
     );
   }
@@ -101,7 +101,7 @@ function StatusBanners() {
     return (
       <div className="banner bad" role="alert">
         <Icon name="warning" />
-        <span>Can’t reach the server. Your changes are kept and retried every few seconds.</span>
+        <span>Can’t reach the server, so nothing can be saved right now. Retrying…</span>
         <button type="button" className="btn small secondary" onClick={() => void refreshNow()}>
           Retry now
         </button>

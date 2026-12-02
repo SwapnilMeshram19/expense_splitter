@@ -227,12 +227,27 @@ export const isCommandOp = (v: unknown): v is CommandOp =>
   typeof v === 'string' && (COMMAND_OPS as readonly string[]).includes(v);
 
 /**
- * Ops that may wait in a phone's offline queue. Most only add rows, so a late send can't clash.
- * household.mark changes a day, but carries the value it was based on: a clash is refused
- * (MARK_CONFLICT) and shown on "Not saved yet", never applied over someone else's mark.
+ * The id a command gives the row it creates (made by the client), or null for commands that only
+ * change existing rows. A resent "add" whose id already exists was saved the first time.
  */
-export const QUEUEABLE_OPS = ['expense.add', 'settlement.add', 'group.create', 'household.mark'] as const satisfies readonly CommandOp[];
-export const isQueueable = (op: CommandOp): boolean => (QUEUEABLE_OPS as readonly string[]).includes(op);
+export function createdId(cmd: Command): string | null {
+  const input = cmd.input as { id?: unknown };
+  const adds: readonly CommandOp[] = ['group.create', 'member.add', 'expense.add', 'settlement.add', 'recurring.create', 'household.create'];
+  return adds.includes(cmd.op) && typeof input.id === 'string' ? input.id.toLowerCase() : null;
+}
+
+/** Whether the group already holds the row `createdId` names. */
+export function hasRow(s: GroupSnapshot | null, id: string): boolean {
+  if (!s) return false;
+  return (
+    s.group.id === id ||
+    s.members.some((m) => m.id === id) ||
+    s.expenses.some((e) => e.id === id) ||
+    s.settlements.some((x) => x.id === id) ||
+    s.rules.some((r) => r.id === id) ||
+    s.householdServices.some((h) => h.id === id)
+  );
+}
 
 // ── Errors ─────────────────────────────────────────────────────────────
 

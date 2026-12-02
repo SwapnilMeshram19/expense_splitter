@@ -8,7 +8,7 @@ import { runCommand, useData } from '@/data/hooks';
 import { activeMembersOf, balancesOf, findSelfMemberId } from '@/data/selectors';
 import { MAX_NAME_LENGTH } from '@/domain/names';
 import type { Group } from '@/domain/model';
-import { newId } from '@/lib/newId';
+import { useRowId } from '@/lib/useRowId';
 import { formatMoney, type CurrencyCode } from '@/domain/currency';
 import {
   describeGroupDeleteError,
@@ -142,6 +142,7 @@ function SettingsForm({
   const [editName, setEditName] = useState('');
   // Errors show in the card where the action happened, not at the bottom of a long screen.
   const [error, setError] = useState<{ at: ErrorAt; text: string } | null>(null);
+  const memberRow = useRowId();
   const fail = (at: ErrorAt, text: string) => setError({ at, text });
   const errorFor = (at: ErrorAt) =>
     error?.at === at ? (
@@ -170,12 +171,13 @@ function SettingsForm({
   const add = async () => {
     if (newMemberName.trim() === '') return;
     setBusy(true);
-    const result = await runCommand('member.add', { groupId: group.id, id: newId(), displayName: newMemberName });
+    const result = await runCommand('member.add', { groupId: group.id, id: memberRow.get(), displayName: newMemberName });
     setBusy(false);
     if (!result.ok) {
       fail('people', describeMemberError(result.error, currency));
       return;
     }
+    memberRow.renew();
     setNewMemberName('');
     setError(null);
   };
