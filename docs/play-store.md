@@ -80,19 +80,34 @@ Function that removes the auth user) is the better long-term answer; see "Next" 
 | Email address | Yes | No | Account management | Yes (only when saving the account) |
 | Name | Yes | No | App functionality, account | Yes (Google profile name; names typed into groups) |
 | User IDs | Yes | No | Account management | No (anonymous account id) |
+| Phone number | Yes | No | App functionality | Yes (only as a Pix, PayNow or PromptPay payment ID) |
+| User payment info | Yes | No | App functionality | Yes (UPI ID, bank account, IFSC/IBAN members add) |
 | Photos | Yes | No | App functionality | Yes (receipt photos) |
-| Other financial info | Yes | No | App functionality | No (expense amounts, UPI IDs members add) |
+| Other financial info | Yes | No | App functionality | No (expense and payment amounts) |
 | Other user-generated content | Yes | No | App functionality | No (group names, notes, household services) |
-| Device or other IDs | Yes | **Yes (AdMob)** | Advertising, fraud prevention, push notifications | No |
-| Approximate location | Yes | **Yes (AdMob)** | Advertising, fraud prevention (from IP; the app asks for no location permission) | No |
-| App interactions | Yes | **Yes (AdMob)** | Advertising, analytics (ad views and taps only) | No |
-| Diagnostics | Yes | **Yes (AdMob)** | Fraud prevention, analytics (ads SDK performance data) | No |
+| Device or other IDs | Yes | **Yes (AdMob)** | Advertising, analytics, fraud prevention, push notifications | No |
+| Approximate location | Yes | **Yes (AdMob)** | Advertising, analytics, fraud prevention (from IP; the app asks for no location permission) | No |
+| App interactions | Yes | **Yes (AdMob)** | Advertising, analytics, fraud prevention (ad views and taps only) | No |
+| Diagnostics | Yes | **Yes (AdMob)** | Advertising, analytics, fraud prevention (ads SDK performance data) | No |
 
 - Data encrypted in transit: **Yes**. Users can request deletion: **Yes** (URL above).
 - No precise location, contacts, SMS, call logs, health or browsing history.
 - Everything marked AdMob is collected by Google's ads SDK, not by our code, and counts as sharing
   with a third party: declare it (Google's own SDK guide lists the same types). Keep this table,
   `src/features/legal/privacy.ts` and `docs/ads.md` in step.
+
+## User-generated content
+
+- **Reporting:** app: group settings → *Report group or content*; web: link at the bottom of a
+  group. Both open a pre-filled email with the group id (`src/features/legal/report.ts`). In the
+  content rating questionnaire, answer **Yes** to reporting once a build with it is uploaded.
+- Check the support inbox for "Report:" emails and act on them.
+
+## App access (for the reviewer)
+
+Give instructions plus an invite code to a "Review demo" group with made-up data. Codes last 7
+days, which a review can outlast: run `supabase/checks/review_invite.sql` to extend that one code
+to 90 days. After approval: the group's Invite screen → *Stop all invite links*.
 
 ## Before pressing "Send for review"
 

@@ -1,6 +1,6 @@
 import { CONTACT_TOPICS, SUPPORT_EMAIL, supportMailto, topicByKey } from '../contact';
 import { parseInline, plainText } from '../inline';
-import { PRIVACY_SECTIONS } from '../privacy';
+import { PRIVACY_SECTIONS, PRIVACY_SUMMARY } from '../privacy';
 
 describe('inline markup', () => {
   it('reads bold and links', () => {
@@ -49,6 +49,18 @@ describe('privacy policy', () => {
     const links = all.flatMap((t) => [...t.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]!));
     expect(links.length).toBeGreaterThan(0);
     for (const href of links) expect(parseInline(`[x](${href})`)[0]!.kind).toBe('link');
+  });
+
+  it('says payment details are stored (Play Data safety: user payment info, phone number)', () => {
+    const text = [...PRIVACY_SUMMARY, ...all].join(' ');
+    expect(text).toMatch(/bank account number/);
+    expect(text).toMatch(/phone number/);
+    expect(text).not.toMatch(/never see your bank details/i);
+  });
+
+  it('explains partial deletion and reporting', () => {
+    expect(all.join(' ')).toMatch(/without deleting your account/);
+    expect(PRIVACY_SECTIONS.some((s) => s.id === 'report')).toBe(true);
   });
 
   it('mentions household services (what the app stores today)', () => {

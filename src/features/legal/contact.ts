@@ -42,7 +42,7 @@ export const CONTACT_TOPICS: readonly ContactTopic[] = [
   {
     key: 'payment',
     title: 'UPI or settle-up question',
-    text: 'Payments open in your UPI app; we never see or hold money.',
+    text: 'Payments open in your UPI app; we never hold money.',
     subject: 'Settle-up question',
     prompt: 'Which group, and what did you try?',
   },

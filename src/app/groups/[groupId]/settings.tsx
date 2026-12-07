@@ -100,6 +100,7 @@ export default function GroupSettingsScreen() {
           <AppText variant="heading">You’re not in “{view.group.name}”</AppText>
           <AppText color={theme.muted}>So you can’t change it.</AppText>
         </Card>
+        <ReportRow groupId={view.group.id} />
       </View>
     );
   }
@@ -419,6 +420,8 @@ function SettingsForm({
           {errorFor('people')}
         </Card>
 
+        <ReportRow groupId={group.id} />
+
         <Button
           label="Delete group"
           icon="delete"
@@ -431,6 +434,20 @@ function SettingsForm({
       </KeyboardAwareScrollView>
       <KeyboardToolbar />
     </>
+  );
+}
+
+/** Also shown to people removed from the group: they can still see it, so they can report it. */
+function ReportRow({ groupId }: { groupId: string }) {
+  return (
+    <Card style={listCardStyle}>
+      <ListRow
+        icon="flag"
+        title="Report group or content"
+        onPress={() => router.push({ pathname: '/groups/[groupId]/report', params: { groupId } })}
+        last
+      />
+    </Card>
   );
 }
 
@@ -460,7 +477,7 @@ function IconButton({
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  padded: { padding: 20 },
+  padded: { padding: 20, gap: 14 },
   container: { paddingHorizontal: 20, paddingTop: 8, gap: 14, paddingBottom: 48 },
   card: { gap: 10 },
   grow: { flex: 1, minWidth: 0 },

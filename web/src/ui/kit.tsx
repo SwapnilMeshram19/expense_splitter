@@ -207,6 +207,7 @@ export type IconName =
   | 'swap'
   | 'share'
   | 'warning'
+  | 'flag'
   | 'check'
   | 'globe'
   | 'pie'
@@ -238,6 +239,7 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     swap: 'M7 7h13l-4-4M17 17H4l4 4',
     share: 'M12 3v12M7 8l5-5 5 5M5 14v5h14v-5',
     warning: 'M12 4l9 16H3zM12 10v4M12 17h.01',
+    flag: 'M6 21V4M6 4h12l-3 4.5 3 4.5H6',
     check: 'M5 12l5 5 9-10',
     globe:
       'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9M12 3c-2.5 2.5-3.5 5.5-3.5 9s1 6.5 3.5 9',

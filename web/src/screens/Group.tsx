@@ -416,6 +416,10 @@ export function GroupScreen({ groupId }: { groupId: string }) {
               <Invite groupId={groupId} groupName={view.group.name} />
             </Card>
           ) : null}
+
+          <Link href={`/groups/${groupId}/report`} className="small muted center-text">
+            Report group or content
+          </Link>
         </div>
       </div>
 

@@ -51,6 +51,7 @@ const ICONS = {
   share: { ios: 'square.and.arrow.up', android: 0xe80d }, // share
   copy: { ios: 'doc.on.doc', android: 0xe14d }, // content_copy
   warning: { ios: 'exclamationmark.triangle', android: 0xe002 }, // warning
+  flag: { ios: 'flag', android: 0xe153 }, // flag
   lock: { ios: 'lock', android: 0xe897 }, // lock
   calendar: { ios: 'calendar', android: 0xe935 }, // calendar_today
   rupee: { ios: 'indianrupeesign', android: 0xeaf7 }, // currency_rupee

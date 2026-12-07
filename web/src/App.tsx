@@ -37,6 +37,9 @@ const HouseholdEditScreen = lazy(() =>
 const ContactScreen = lazy(() =>
   import('./screens/Contact').then((m) => ({ default: m.ContactScreen })),
 );
+const ReportScreen = lazy(() =>
+  import('./screens/Report').then((m) => ({ default: m.ReportScreen })),
+);
 const IntroScreen = lazy(() =>
   import('./screens/Intro').then((m) => ({ default: m.IntroScreen })),
 );
@@ -158,6 +161,13 @@ export function App() {
             <Route path="/groups/:groupId/home/:serviceId">
               {(p) => (
                 <ServiceScreen key={p.serviceId} groupId={p.groupId} serviceId={p.serviceId} />
+              )}
+            </Route>
+            <Route path="/groups/:groupId/report">
+              {(p) => (
+                <div className="narrow">
+                  <ReportScreen groupId={p.groupId} />
+                </div>
               )}
             </Route>
             <Route path="/groups/:groupId">{(p) => <GroupScreen groupId={p.groupId} />}</Route>

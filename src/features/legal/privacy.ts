@@ -26,7 +26,7 @@ export const PRIVACY_SUMMARY: readonly string[] = [
   'We keep only what the app needs to split costs: your groups and what you add to them.',
   'Only the members of a group can see it.',
   'No analytics, and we never sell your data. Ads come from Google (see “Ads” below).',
-  'Payments open in your UPI app. We never see your bank details or hold money.',
+  'Payments happen in your own UPI or bank app: we never hold money or see your PIN, password or balance. Payment details you add (such as a UPI ID) are stored and shown to your group.',
   'You can delete your account at any time.',
 ];
 
@@ -50,7 +50,8 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
       {
         ul: [
           '**Your account.** The first time you open the app, or create or join a group on the website, we make an anonymous account: a random id, with no name or email. If you choose to save it, we also keep your email address, or your Google account’s email, name and profile picture. Used to sign you in and keep your groups across devices.',
-          '**What you put in groups.** Group names, the names of people in them, expenses (description, amount, date, category, notes, who paid and who shares), payments between members, and payment details members choose to add (such as a UPI ID). Used to work out balances and show them to the group.',
+          '**What you put in groups.** Group names, the names of people in them, expenses (description, amount, date, category, notes, who paid and who shares), payments between members. Used to work out balances and show them to the group.',
+          '**Payment details.** Only if added: a UPI ID, payment link, bank account number and bank code (IFSC, IBAN and similar), or the phone number, email or national ID that some countries use as a payment ID. Other members can see them, and use them to pay that person. We don’t use them for anything else, and never share them with advertisers.',
           '**Household services.** The services you track (such as milk or a maid), their prices and schedule, and the days that were different. Used to work out the monthly bill.',
           '**Receipt photos (app).** Only if you attach one to an expense. Stored with the group.',
           '**Notifications (app).** A push token for your phone, so we can tell you about group changes and reminders. You can turn notifications off in the app or in Android settings.',
@@ -107,7 +108,19 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
         ],
       },
       {
-        p: 'We delete the account and its personal data within 30 days and confirm by email. Expenses you added to shared groups stay for the other members as part of their records, under the name used in the group. You can also delete expenses and leave groups yourself at any time.',
+        p: 'We delete the account and its personal data within 30 days and confirm by email. Expenses you added to shared groups stay for the other members as part of their records, under the name used in the group.',
+      },
+      {
+        p: `**Deleting some of your data, without deleting your account:** in the app or on the website, you can delete expenses; in the app, you can also clear your payment details and delete payments, receipt photos and household services. For anything else, or to leave a group, write to ${mail('Delete some of my data')} and tell us what to remove. We do it within 30 days.`,
+      },
+    ],
+  },
+  {
+    id: 'report',
+    heading: 'Reporting a group or person',
+    blocks: [
+      {
+        p: `In the app: group settings → **Report group or content**. On the website: the link at the bottom of the group. Or write to ${mail('Report')}. Reports come to us by email; people in the group aren’t told who reported. We may look at the group to check the report, and remove content or accounts.`,
       },
     ],
   },
