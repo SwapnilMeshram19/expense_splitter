@@ -61,8 +61,7 @@ Keep `upload.jks` and the password in your password manager plus one offline cop
 | `SUPABASE_PUBLISHABLE_KEY`             | already exists; publishable key (`sb_publishable_…`), never a secret key |
 | `GOOGLE_WEB_CLIENT_ID`                 | Google OAuth **Web** client ID, same as in `.env.development.local`      |
 | `ADMOB_ANDROID_APP_ID`                 | `ca-app-pub-…~…` (see `docs/ads.md`)                                     |
-| `EXPO_PUBLIC_ADMOB_HOME_BANNER_ID`     | `ca-app-pub-…/…`                                                         |
-| `EXPO_PUBLIC_ADMOB_ACTIVITY_BANNER_ID` | `ca-app-pub-…/…`                                                         |
+| `EXPO_PUBLIC_ADMOB_HOME_BANNER_ID`     | `ca-app-pub-…/…`: the bottom banner on every screen                      |
 | `GOOGLE_SERVICES_JSON`                 | already exists; must include `in.ssoftapp.split` (and `.dev`)            |
 
 Only the keystore, passwords and `GOOGLE_SERVICES_JSON` are truly secret; the rest ship inside the

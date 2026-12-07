@@ -6,9 +6,6 @@ import { dataStore } from '@/data';
 import { useActivity, useData } from '@/data/hooks';
 import { useRefreshControl } from '@/data/useRefreshControl';
 import { loadRecentActivity, type RecentActivityItem } from '@/features/activity/loadRecentActivity';
-import { AdSlot } from '@/features/ads/AdSlot';
-import { isAdRow, withActivityAd } from '@/features/ads/adPolicy';
-import { useAdsState } from '@/features/ads/adsRuntime';
 import { ScreenGlow } from '@/ui/ScreenGlow';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { AppText } from '@/ui/AppText';
@@ -26,9 +23,6 @@ export default function ActivityTab() {
     return loadRecentActivity(activity.entries, store.groups(), store.planningUserId());
   }, [activity.entries]);
   const refreshControl = useRefreshControl();
-  // At most one ad, after the 8th entry, and only in long lists.
-  const { ready: adsReady } = useAdsState();
-  const rows = withActivityAd(items, adsReady);
 
   return (
     <View style={styles.container}>
@@ -36,9 +30,8 @@ export default function ActivityTab() {
       <TabHeader title="Activity" />
       <FlashList
         refreshControl={refreshControl}
-        data={rows}
+        data={items}
         keyExtractor={(row) => row.id}
-        getItemType={(row) => (isAdRow(row) ? 'ad' : 'activity')}
         contentContainerStyle={{ ...styles.list, paddingBottom: tabBarSpace }}
         ListEmptyComponent={
           activity.loading ? null : (
@@ -60,13 +53,7 @@ export default function ActivityTab() {
             </AppText>
           ) : null
         }
-        renderItem={({ item }) =>
-          isAdRow(item) ? (
-            <AdSlot placement="activity" style={styles.ad} />
-          ) : (
-            <ActivityRow item={item} />
-          )
-        }
+        renderItem={({ item }) => <ActivityRow item={item} />}
       />
     </View>
   );
@@ -113,5 +100,4 @@ const styles = StyleSheet.create({
   title: { fontWeight: '500' },
   empty: { gap: 8, marginTop: 8 },
   footer: { textAlign: 'center', paddingVertical: 16 },
-  ad: { marginVertical: 12 },
 });

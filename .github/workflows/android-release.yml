@@ -82,7 +82,6 @@ jobs:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
           EXPO_PUBLIC_ADMOB_HOME_BANNER_ID: ${{ secrets.EXPO_PUBLIC_ADMOB_HOME_BANNER_ID }}
-          EXPO_PUBLIC_ADMOB_ACTIVITY_BANNER_ID: ${{ secrets.EXPO_PUBLIC_ADMOB_ACTIVITY_BANNER_ID }}
         run: |
           fail() { echo "::error::$1"; exit 1; }
           missing=()
@@ -90,7 +89,7 @@ jobs:
             ANDROID_UPLOAD_KEYSTORE_BASE64 ANDROID_UPLOAD_KEYSTORE_PASSWORD ANDROID_UPLOAD_KEY_ALIAS \
             ANDROID_UPLOAD_KEY_PASSWORD ANDROID_UPLOAD_CERT_SHA256 GOOGLE_SERVICES_JSON \
             SUPABASE_URL SUPABASE_PUBLISHABLE_KEY GOOGLE_WEB_CLIENT_ID \
-            ADMOB_ANDROID_APP_ID EXPO_PUBLIC_ADMOB_HOME_BANNER_ID EXPO_PUBLIC_ADMOB_ACTIVITY_BANNER_ID; do
+            ADMOB_ANDROID_APP_ID EXPO_PUBLIC_ADMOB_HOME_BANNER_ID; do
             [ -n "${!name}" ] || missing+=("$name")
           done
           (( ${#missing[@]} == 0 )) || fail "Missing secrets: ${missing[*]} (see docs/release.md)"
@@ -104,7 +103,8 @@ jobs:
             || fail "GOOGLE_WEB_CLIENT_ID must end in .apps.googleusercontent.com"
           # A missing or malformed unit ID doesn't crash the app (AdSlot just shows nothing), which is
           # exactly why a release refuses it: it would ship and silently earn nothing.
-          for id in EXPO_PUBLIC_ADMOB_HOME_BANNER_ID EXPO_PUBLIC_ADMOB_ACTIVITY_BANNER_ID; do
+          # The bottom banner on every screen (the secret keeps its first name, HOME_BANNER).
+          for id in EXPO_PUBLIC_ADMOB_HOME_BANNER_ID; do
             [[ "${!id}" =~ ^ca-app-pub-[0-9]{16}/[0-9]{10}$ ]] \
               || fail "$id must look like ca-app-pub-1234567890123456/1234567890 (a unit ID, with a slash)"
             [[ "${!id}" != ca-app-pub-3940256099942544/* ]] || fail "$id is one of Google's test units"
@@ -155,7 +155,6 @@ jobs:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
           EXPO_PUBLIC_ADMOB_HOME_BANNER_ID: ${{ secrets.EXPO_PUBLIC_ADMOB_HOME_BANNER_ID }}
-          EXPO_PUBLIC_ADMOB_ACTIVITY_BANNER_ID: ${{ secrets.EXPO_PUBLIC_ADMOB_ACTIVITY_BANNER_ID }}
         run: |
           # .env.local and .env.production would also load in production mode; neither belongs in git.
           for f in .env.local .env.production; do
@@ -169,7 +168,6 @@ jobs:
             echo "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY"
             echo "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=$GOOGLE_WEB_CLIENT_ID"
             echo "EXPO_PUBLIC_ADMOB_HOME_BANNER_ID=$EXPO_PUBLIC_ADMOB_HOME_BANNER_ID"
-            echo "EXPO_PUBLIC_ADMOB_ACTIVITY_BANNER_ID=$EXPO_PUBLIC_ADMOB_ACTIVITY_BANNER_ID"
           } > .env.production.local
 
       - name: Firebase config (required for a release)

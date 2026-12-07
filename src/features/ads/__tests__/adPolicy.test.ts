@@ -1,12 +1,4 @@
-import {
-  ACTIVITY_AD_AFTER,
-  ACTIVITY_AD_MIN_ITEMS,
-  ACTIVITY_AD_ROW,
-  chooseAdUnit,
-  isAdRow,
-  shouldShowHomeAd,
-  withActivityAd,
-} from '../adPolicy';
+import { bannerAllowedOn, chooseAdUnit } from '../adPolicy';
 
 const TEST_UNIT = 'ca-app-pub-3940256099942544/9214589741';
 const REAL_UNIT = 'ca-app-pub-1234567890123456/1234567890';
@@ -31,43 +23,37 @@ describe('chooseAdUnit', () => {
   });
 });
 
-describe('shouldShowHomeAd', () => {
-  it('waits for a real group: nobody exploring the example sees ads', () => {
-    expect(shouldShowHomeAd(0)).toBe(false);
-    expect(shouldShowHomeAd(1)).toBe(true);
-  });
-});
-
-describe('withActivityAd', () => {
-  const list = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `a${i}` }));
-
-  it('adds nothing to short lists', () => {
-    expect(withActivityAd(list(ACTIVITY_AD_MIN_ITEMS - 1), true)).toEqual(
-      list(ACTIVITY_AD_MIN_ITEMS - 1),
-    );
-  });
-
-  it('adds nothing until ads are ready', () => {
-    expect(withActivityAd(list(30), false)).toEqual(list(30));
+describe('bannerAllowedOn', () => {
+  it('shows the bottom banner on ordinary screens', () => {
+    for (const path of [
+      '/',
+      '/activity',
+      '/account',
+      '/groups/abc',
+      '/groups/abc/expenses/new',
+      '/groups/abc/household',
+      '/intro',
+      '/groups/abc/settings',
+    ]) {
+      expect(bannerAllowedOn(path)).toBe(true);
+    }
   });
 
-  it('inserts exactly one ad after the 8th entry of a long list', () => {
-    const rows = withActivityAd(list(ACTIVITY_AD_MIN_ITEMS), true);
-    expect(rows).toHaveLength(ACTIVITY_AD_MIN_ITEMS + 1);
-    expect(rows.filter(isAdRow)).toHaveLength(1);
-    expect(rows[ACTIVITY_AD_AFTER]).toBe(ACTIVITY_AD_ROW);
-    expect(rows[ACTIVITY_AD_AFTER - 1]).toEqual({ id: `a${ACTIVITY_AD_AFTER - 1}` });
+  it('never shows it where a mis-tap costs money, or on the first-run welcome', () => {
+    for (const path of [
+      '/settle',
+      '/groups/abc/settle',
+      '/groups/abc/pay',
+      '/groups/abc/pay/',
+      '/groups/abc/pay?to=x',
+      '/welcome',
+    ]) {
+      expect(bannerAllowedOn(path)).toBe(false);
+    }
   });
 
-  it('never mutates the input', () => {
-    const items = list(20);
-    withActivityAd(items, true);
-    expect(items).toHaveLength(20);
-  });
-
-  it('gives the ad row a key no activity item can have', () => {
-    expect(isAdRow({ id: 'ad-activity' })).toBe(false);
-    expect(isAdRow(null)).toBe(false);
-    expect(ACTIVITY_AD_ROW.id).toBe('ad-activity');
+  it('only blocks whole path segments', () => {
+    expect(bannerAllowedOn('/groups/abc/payments')).toBe(true);
+    expect(bannerAllowedOn('/settled')).toBe(true);
   });
 });

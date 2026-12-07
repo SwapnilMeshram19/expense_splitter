@@ -1553,3 +1553,20 @@ details.settled > summary::-webkit-details-marker {
 .center-text {
   text-align: center;
 }
+
+/* ── Bottom ad bar (AdSense, src/ads/AdBar.tsx) ───────────────────── */
+
+.ad-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  text-align: center;
+}
+
+/* No ad to show: no empty bar (Google allows collapsing unfilled units). */
+.ad-bar:has(ins[data-ad-status='unfilled']) {
+  display: none;
+}

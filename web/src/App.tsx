@@ -5,6 +5,7 @@ import { useDataStatus } from '@/data/hooks';
 import { describeDataStatus, OFFLINE_LABEL } from '@/features/data/describePending';
 
 import { ensureAccount, useAuth } from './platform/auth';
+import { AdBar } from './ads/AdBar';
 import { isOnline, isServerUnreachable, refreshNow, subscribeConnection } from './platform/data';
 import { GroupScreen } from './screens/Group';
 import { HomeScreen } from './screens/Home';
@@ -201,6 +202,7 @@ export function App() {
         <a href="/privacy/">Privacy</a>
         <Link href="/contact">Contact</Link>
       </footer>
+      <AdBar />
     </div>
   );
 }

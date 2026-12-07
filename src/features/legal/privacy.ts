@@ -25,7 +25,7 @@ export interface PrivacySection {
 export const PRIVACY_SUMMARY: readonly string[] = [
   'We keep only what the app needs to split costs: your groups and what you add to them.',
   'Only the members of a group can see it.',
-  'No analytics or tracking, and we never sell your data.',
+  'No analytics, and we never sell your data. Ads come from Google (see “Ads” below).',
   'Payments open in your UPI app. We never see your bank details or hold money.',
   'You can delete your account at any time.',
 ];
@@ -54,11 +54,11 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
           '**Household services.** The services you track (such as milk or a maid), their prices and schedule, and the days that were different. Used to work out the monthly bill.',
           '**Receipt photos (app).** Only if you attach one to an expense. Stored with the group.',
           '**Notifications (app).** A push token for your phone, so we can tell you about group changes and reminders. You can turn notifications off in the app or in Android settings.',
-          '**Ads (app only).** The Android app shows banner ads from Google AdMob on Home and in long Activity lists, never on forms or payment screens. Google’s ads SDK collects your device’s advertising ID, approximate location from your IP address, and how ads are viewed and tapped, to show ads and prevent fraud. Where the law requires it, you’re asked for consent first; you can also reset or delete the advertising ID in Android settings. The website has no ads.',
+          '**Ads.** The Android app shows a banner from Google AdMob at the bottom of most screens, and the website shows one from Google AdSense; never on payment screens or while you type. Google’s ad services collect your device’s advertising ID (app), cookies (website), approximate location from your IP address, and how ads are viewed and tapped, to show ads and prevent fraud. Where the law requires it, you’re asked for consent first. You can reset or delete the advertising ID in Android settings, and manage ad personalisation at adssettings.google.com.',
         ],
       },
       {
-        p: 'We don’t use analytics or tracking, and we don’t sell your data. The app and your browser keep a copy of your groups so they open quickly and you can look at them without internet; signing out removes it.',
+        p: 'We don’t use analytics, and we don’t sell your data. The app and your browser keep a copy of your groups so they open quickly and you can look at them without internet; signing out removes it.',
       },
     ],
   },
@@ -81,6 +81,7 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
           'Brevo: sends the sign-in code emails.',
           'Google: Google sign-in, Firebase Cloud Messaging (notifications) and AdMob (ads in the app).',
           'Cloudflare: hosts the website.',
+          'Google AdSense: ads on the website.',
         ],
       },
       { p: 'Exchange rates come from public rate services; no personal data is sent to them.' },

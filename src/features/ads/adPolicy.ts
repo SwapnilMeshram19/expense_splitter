@@ -1,15 +1,15 @@
 /**
  * Where ads may appear and which ad unit to use. Pure: no native module, so it's unit-tested and
- * safe to import anywhere.
+ * safe to import anywhere. The web app uses the same route rules (web/src/ads).
  *
- * Placement rules (decided with the user):
- * - Only Home (below the groups) and inside long Activity lists.
- * - Never on add-expense, Pay, Settle, Join, or any form. No interstitials, no app-open ads.
- * - Never before the user has a real group: someone exploring the example group on day one sees no
- *   ads at all.
+ * Placement rules (decided with the user, Dec 2026):
+ * - One banner anchored to the bottom of every screen, app and web.
+ * - Not where a mis-tap costs money or an account, which is also where AdMob/AdSense are strictest
+ *   about ads near buttons: Pay, both Settle screens, and the first-run welcome.
+ * - Not while the keyboard is open (app): the banner would jump next to the keys and the form's
+ *   buttons, a classic accidental-click placement. This also covers typing a sign-in email/code.
+ * - No interstitials, app-open or rewarded ads. Family-safe content only.
  */
-
-export type AdPlacement = 'home' | 'activity';
 
 /** An AdMob ad unit ID (slash, not tilde: tilde is an app ID). */
 const AD_UNIT_ID = /^ca-app-pub-\d{16}\/\d{10}$/;
@@ -28,26 +28,11 @@ export function chooseAdUnit(
   return id && AD_UNIT_ID.test(id) ? id : null;
 }
 
-/** Home shows its banner only once there's a group (never on the empty, first-run Home). */
-export function shouldShowHomeAd(groupCount: number): boolean {
-  return groupCount > 0;
+/** Paths where the bottom banner never shows (see the rules above). Trailing slashes ignored. */
+const NO_BANNER = [/^\/welcome$/, /^\/settle$/, /^\/groups\/[^/]+\/(pay|settle)$/];
+
+/** Whether the bottom banner may show on this path (expo-router pathname or web location). */
+export function bannerAllowedOn(pathname: string): boolean {
+  const path = pathname.split(/[?#]/)[0]!.replace(/\/+$/, '') || '/';
+  return !NO_BANNER.some((re) => re.test(path));
 }
-
-/** Only lists long enough that one ad doesn't dominate: at most one, after the 8th entry. */
-export const ACTIVITY_AD_MIN_ITEMS = 12;
-export const ACTIVITY_AD_AFTER = 8;
-
-export interface AdRow {
-  kind: 'ad';
-  id: 'ad-activity';
-}
-
-export const ACTIVITY_AD_ROW: AdRow = Object.freeze({ kind: 'ad', id: 'ad-activity' });
-
-export function withActivityAd<T>(items: readonly T[], showAds: boolean): (T | AdRow)[] {
-  if (!showAds || items.length < ACTIVITY_AD_MIN_ITEMS) return [...items];
-  return [...items.slice(0, ACTIVITY_AD_AFTER), ACTIVITY_AD_ROW, ...items.slice(ACTIVITY_AD_AFTER)];
-}
-
-export const isAdRow = (row: unknown): row is AdRow =>
-  typeof row === 'object' && row !== null && (row as { kind?: unknown }).kind === 'ad';

@@ -10,8 +10,6 @@ import { useData, useDataStatus } from '@/data/hooks';
 import { useRefreshControl } from '@/data/useRefreshControl';
 import { appContext } from '@/db/appContext';
 import { formatMoney, type CurrencyCode } from '@/domain/currency';
-import { AdSlot } from '@/features/ads/AdSlot';
-import { shouldShowHomeAd } from '@/features/ads/adPolicy';
 import { useApprox } from '@/features/fx/useApprox';
 import { HomeServicesCard } from '@/features/household/HomeServicesCard';
 import { shouldShowGuide } from '@/features/onboarding/guide';
@@ -88,21 +86,16 @@ export default function HomeScreen() {
           ) : null
         }
         ListEmptyComponent={<EmptyState />}
-        // One quiet ad below the groups, only once there's a group. Never on any form or payment
-        // screen.
         ListFooterComponent={
           overview.groups.length > 0 ? (
-            <>
-              <Button
-                label="About the app"
-                icon="info"
-                size="sm"
-                variant="soft"
-                onPress={() => router.push('/intro')}
-                style={styles.about}
-              />
-              {shouldShowHomeAd(overview.groups.length) ? <AdSlot placement="home" style={styles.ad} /> : null}
-            </>
+            <Button
+              label="About the app"
+              icon="info"
+              size="sm"
+              variant="soft"
+              onPress={() => router.push('/intro')}
+              style={styles.about}
+            />
           ) : null
         }
         ItemSeparatorComponent={Separator}
@@ -510,7 +503,6 @@ const styles = StyleSheet.create({
   balance: { alignItems: 'flex-end' },
   budget: { marginTop: 6 },
   separator: { height: 10 },
-  ad: { marginTop: 18 },
   about: { alignSelf: 'center', marginTop: 18 },
   subheading: { fontWeight: '600', paddingTop: 10 },
   settledBadge: {

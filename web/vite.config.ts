@@ -74,11 +74,39 @@ function privacyPage(): Plugin {
   };
 }
 
+/**
+ * AdSense, when VITE_ADSENSE_CLIENT is set: the site-verification meta tag in index.html and
+ * /ads.txt. Nothing at all when it's empty.
+ */
+function adsense(): Plugin {
+  let client = '';
+  return {
+    name: 'adsense',
+    configResolved(config) {
+      const value = (config.env.VITE_ADSENSE_CLIENT as string | undefined)?.trim() ?? '';
+      client = /^ca-pub-\d{16}$/.test(value) ? value : '';
+    },
+    transformIndexHtml() {
+      return client
+        ? [{ tag: 'meta', attrs: { name: 'google-adsense-account', content: client }, injectTo: 'head' }]
+        : [];
+    },
+    generateBundle() {
+      if (!client) return;
+      this.emitFile({
+        type: 'asset',
+        fileName: 'ads.txt',
+        source: `google.com, ${client.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`,
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // One tsconfig for every file, shared ones included. Without it, files in ../src pick up the
   // app's tsconfig, which extends expo/tsconfig.base: not installed in the web-only build.
   tsconfig: 'tsconfig.json',
-  plugins: [forbidNativeImports(), react(), privacyPage()],
+  plugins: [forbidNativeImports(), react(), privacyPage(), adsense()],
   resolve: {
     alias: [
       { find: /^@\/lib\/supabase$/, replacement: path.resolve(here, 'src/platform/supabase.ts') },

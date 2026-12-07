@@ -8,6 +8,10 @@ interface ImportMetaEnv {
   readonly VITE_GOOGLE_WEB_CLIENT_ID?: string;
   /** Play Store listing for "Open in app" / "Get the app". */
   readonly VITE_PLAY_STORE_URL?: string;
+  /** AdSense publisher ID (ca-pub-…). Empty: no ads, no AdSense script (see src/ads/adsense.ts). */
+  readonly VITE_ADSENSE_CLIENT?: string;
+  /** AdSense display ad unit for the bottom bar (10 digits). Empty: AdSense loads, no bar. */
+  readonly VITE_ADSENSE_SLOT?: string;
 }
 
 interface ImportMeta {

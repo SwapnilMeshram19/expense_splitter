@@ -47,11 +47,13 @@ Guard rails:
 ### Security and privacy
 
 - The session is in localStorage, so XSS would mean account takeover. Mitigations:
-  - CSP: scripts only from this site and `accounts.google.com/gsi/client`; network only to this Supabase project and GIS.
-  - No inline scripts or styles.
+  - CSP: scripts only from this site, `accounts.google.com/gsi/client` and Google AdSense; network
+    only to this Supabase project, GIS and AdSense (hosts listed in `public/_headers`).
+  - No inline scripts. Inline styles are allowed only because AdSense styles its own elements.
   - React escaping everywhere, and no `dangerouslySetInnerHTML`.
-- Invite codes are dropped from the address bar once read. `Referrer-Policy: no-referrer` keeps them
-  out of `Referer`, and `/join` is `noindex`.
+- Invite codes are dropped from the address bar once read. `Referrer-Policy:
+  strict-origin-when-cross-origin` sends other sites the origin only (never a path or query), `/join`
+  is `noindex`, and AdSense never loads on `/join` (it reads the page address).
 - Shared computers: an anonymous account lives in that browser. The Account screen says to save the
   account and sign out. Sign-out wipes IndexedDB and local settings, then reloads.
 - UPI from the web:
