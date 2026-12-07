@@ -83,11 +83,16 @@ Function that removes the auth user) is the better long-term answer; see "Next" 
 | Photos | Yes | No | App functionality | Yes (receipt photos) |
 | Other financial info | Yes | No | App functionality | No (expense amounts, UPI IDs members add) |
 | Other user-generated content | Yes | No | App functionality | No (group names, notes, household services) |
-| Device or other IDs | Yes | **Yes (AdMob)** | Advertising, push notifications | No |
+| Device or other IDs | Yes | **Yes (AdMob)** | Advertising, fraud prevention, push notifications | No |
+| Approximate location | Yes | **Yes (AdMob)** | Advertising, fraud prevention (from IP; the app asks for no location permission) | No |
+| App interactions | Yes | **Yes (AdMob)** | Advertising, analytics (ad views and taps only) | No |
+| Diagnostics | Yes | **Yes (AdMob)** | Fraud prevention, analytics (ads SDK performance data) | No |
 
 - Data encrypted in transit: **Yes**. Users can request deletion: **Yes** (URL above).
-- No location, contacts, SMS, call logs, health or browsing history.
-- AdMob counts as sharing the advertising ID with a third party: declare it.
+- No precise location, contacts, SMS, call logs, health or browsing history.
+- Everything marked AdMob is collected by Google's ads SDK, not by our code, and counts as sharing
+  with a third party: declare it (Google's own SDK guide lists the same types). Keep this table,
+  `src/features/legal/privacy.ts` and `docs/ads.md` in step.
 
 ## Before pressing "Send for review"
 

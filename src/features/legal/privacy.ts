@@ -11,7 +11,7 @@
  */
 import { APP_NAME, PUBLISHER, SUPPORT_EMAIL, WEBSITE_URL } from './contact';
 
-export const PRIVACY_EFFECTIVE = '2 December 2026';
+export const PRIVACY_EFFECTIVE = '7 December 2026';
 
 export type PrivacyBlock = { p: string } | { ul: readonly string[] };
 
@@ -54,7 +54,7 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
           '**Household services.** The services you track (such as milk or a maid), their prices and schedule, and the days that were different. Used to work out the monthly bill.',
           '**Receipt photos (app).** Only if you attach one to an expense. Stored with the group.',
           '**Notifications (app).** A push token for your phone, so we can tell you about group changes and reminders. You can turn notifications off in the app or in Android settings.',
-          '**Ads (app only).** The Android app shows banner ads from Google AdMob, which may use your device’s advertising ID. Where the law requires it, you’re asked for consent first. The website has no ads.',
+          '**Ads (app only).** The Android app shows banner ads from Google AdMob on Home and in long Activity lists, never on forms or payment screens. Google’s ads SDK collects your device’s advertising ID, approximate location from your IP address, and how ads are viewed and tapped, to show ads and prevent fraud. Where the law requires it, you’re asked for consent first; you can also reset or delete the advertising ID in Android settings. The website has no ads.',
         ],
       },
       {
