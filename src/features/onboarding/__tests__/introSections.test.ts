@@ -11,7 +11,7 @@ describe('the intro page', () => {
     }
   });
 
-  it('introduces home services', () => {
+  it('introduces household services', () => {
     expect(INTRO_SECTIONS.some((s) => s.key === 'home')).toBe(true);
   });
 

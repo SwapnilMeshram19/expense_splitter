@@ -20,7 +20,7 @@ import { Icon } from '@/ui/Icon';
 import { useTheme } from '@/ui/theme';
 
 /**
- * Home services of a group: today's milk, maid, newspaper… with one-tap changes, and this month
+ * Household services of a group: today's milk, maid, newspaper… with one-tap changes, and this month
  * so far. Days are as usual unless someone changes them, so most mornings need no tap at all.
  */
 export default function HouseholdScreen() {
@@ -58,7 +58,7 @@ export default function HouseholdScreen() {
   if (!view) {
     return (
       <View style={styles.center}>
-        <Stack.Screen options={{ title: 'Home services' }} />
+        <Stack.Screen options={{ title: 'Household services' }} />
         <AppText color={theme.muted}>This group isn’t available.</AppText>
       </View>
     );
@@ -69,7 +69,7 @@ export default function HouseholdScreen() {
     <>
       <Stack.Screen
         options={{
-          title: 'Home services',
+          title: 'Household services',
           headerRight: canEdit
             ? () => <HeaderIconButton icon="add" label="Add a service" onPress={addService} />
             : undefined,
@@ -78,7 +78,7 @@ export default function HouseholdScreen() {
       <ScrollView contentContainerStyle={styles.container} refreshControl={refreshControl}>
         {view.items.length === 0 ? (
           <Card style={styles.empty}>
-            <Icon name="home" color={theme.muted} size={28} />
+            <Icon name="household" color={theme.muted} size={28} />
             <AppText variant="heading" style={styles.center}>
               Milk, maid, newspaper…
             </AppText>

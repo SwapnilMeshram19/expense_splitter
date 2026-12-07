@@ -240,7 +240,7 @@ export class DataStore {
     if (saved) {
       this.userId = saved.userId;
       this.order = saved.order;
-      // Snapshots cached by an older build lack newer fields (home services…).
+      // Snapshots cached by an older build lack newer fields (household services…).
       this.server = new Map(saved.groups.map((g) => [g.group.id, normalizeSnapshot(g)]));
       // Left by an older build's offline queue: sent once when online (flush), never added to.
       this.ops = saved.ops.map((o) => (o.status === 'sending' ? { ...o, status: 'queued' } : o));

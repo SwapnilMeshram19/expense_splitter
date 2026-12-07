@@ -1,5 +1,5 @@
 /**
- * Home services tracked inside a group: milk, newspaper, water cans (paid per unit) and a maid or
+ * Household services tracked inside a group: milk, newspaper, water cans (paid per unit) and a maid or
  * cook (a monthly fee, cut for absences beyond the paid leaves).
  *
  * - Only exceptions are stored. A day without a mark is "as usual": the default quantity on a

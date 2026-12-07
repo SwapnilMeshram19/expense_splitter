@@ -6,7 +6,7 @@ import { formatIsoDate } from '@/lib/dates';
 
 import { describeCommonFailure } from './messages';
 
-/** What a waiting or refused change was, in a few words. `group` names home services. */
+/** What a waiting or refused change was, in a few words. `group` names household services. */
 export function pendingTitle(cmd: Command, currency: string, group?: GroupSnapshot | null): string {
   switch (cmd.op) {
     case 'household.mark': {

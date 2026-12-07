@@ -209,7 +209,7 @@ describe('switching between per unit and monthly', () => {
   });
 });
 
-describe('the Home services row on the group screen', () => {
+describe('the Household services row on the group screen', () => {
   it('invites to add a service in a group without one (members only)', () => {
     const s = run(
       null,
@@ -237,7 +237,7 @@ describe('the Home services row on the group screen', () => {
   });
 });
 
-describe('Home services on the Home page', () => {
+describe('Household services on the Home page', () => {
   const G2 = '90000000-0000-4000-8000-000000000002';
   const emptyGroup = () =>
     run(

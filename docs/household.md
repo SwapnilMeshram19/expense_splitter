@@ -1,17 +1,17 @@
-# Home services
+# Household services
 
 Milk, newspaper, water cans (paid per unit) and a maid or cook (a monthly fee) tracked inside a
 group, with the month's bill posted to the group as an ordinary expense.
 
 ## Where to find it
 
-- **Home page (app and web):** *Home services today*, one line per group with services, those
+- **Home page (app and web):** *Household services today*, one line per group with services, those
   with a bill to post first (`homeServicesOverview`). Before the first service, an invitation to
   add one (*Not now* hides it on that phone / browser).
-- **App:** a *Home services* row on every group screen, under the balance card (before the first
+- **App:** a *Household services* row on every group screen, under the balance card (before the first
   service: "Track milk, maid or newspaper…" → Add, which opens the add form). Also in group
   settings.
-- **Web:** a *Home services* button in the group's header, and the same card under
+- **Web:** a *Household services* button in the group's header, and the same card under
   Add expense / Settle up.
 - Both use `householdSummary` (`src/features/household/view.ts`), so they say the same thing,
   including last month's bill when it still needs posting.
@@ -94,7 +94,7 @@ can't become ₹30 a month for past days).
 ## If the migration is missing
 
 The `api` function refuses `household.*` commands with `NOT_READY` when the group snapshot has no
-home-services tables, so nothing is half-saved ("Home services aren't switched on on the server
+home-services tables, so nothing is half-saved ("Household services aren't switched on on the server
 yet"). Fix: `npm run db:push`.
 
 ## Snapshot size

@@ -18,7 +18,7 @@ import { homeServicesOverview } from './view';
 export const HOME_SERVICES_HINT_KEY = 'home_services_hint_hidden';
 
 /**
- * Home services on the Home tab: today's line for each group that has services (bills needing
+ * Household services on the Home tab: today's line for each group that has services (bills needing
  * posting first). With none yet, a one-time invitation to add one, which can be dismissed.
  * Same text as the group screen's row and the web Home page.
  */
@@ -38,10 +38,10 @@ export function HomeServicesCard() {
       <Card style={styles.card}>
         <View style={styles.titleRow}>
           <View style={[styles.tile, { backgroundColor: theme.primarySoft }]}>
-            <Icon name="home" color={theme.onPrimarySoft} size={20} />
+            <Icon name="household" color={theme.onPrimarySoft} size={20} />
           </View>
           <AppText variant="heading" accessibilityRole="header" style={styles.grow}>
-            Home services today
+            Household services today
           </AppText>
         </View>
         {overview.groups.map((g) => (
@@ -97,11 +97,11 @@ export function HomeServicesCard() {
     <Card style={styles.card}>
       <View style={styles.titleRow}>
         <View style={[styles.tile, { backgroundColor: theme.primarySoft }]}>
-          <Icon name="home" color={theme.onPrimarySoft} size={20} />
+          <Icon name="household" color={theme.onPrimarySoft} size={20} />
         </View>
         <View style={styles.grow}>
           <AppText variant="label" style={styles.bold}>
-            Home services
+            Household services
           </AppText>
           <AppText variant="caption" color={theme.muted}>
             Track milk, maid or newspaper, and post the monthly bill to a group.

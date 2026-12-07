@@ -1,5 +1,5 @@
 /**
- * Home services in the browser: today's milk, maid, newspaper… (list), and one service's month
+ * Household services in the browser: today's milk, maid, newspaper… (list), and one service's month
  * with its bill (calendar). Same shared rules and view models as the app
  * (src/domain/household.ts, src/features/household/view.ts), so a bill computes to the same paisa.
  */
@@ -42,7 +42,7 @@ import { Stepper } from '../ui/Stepper';
 // ── List ───────────────────────────────────────────────────────────────
 
 export function HouseholdScreen({ groupId }: { groupId: string }) {
-  useScreenOpen('Home services');
+  useScreenOpen('Household services');
   const today = todayIsoDate();
   const view = useData(
     () => loadHouseholdList(dataStore().group(groupId), currentUserId(), today),
@@ -76,7 +76,7 @@ export function HouseholdScreen({ groupId }: { groupId: string }) {
           <Icon name="back" />
         </Link>
         <div className="grow">
-          <h1>Home services</h1>
+          <h1>Household services</h1>
           <p className="small muted">{formatDayLine(new Date())}</p>
         </div>
         {canEdit && view.items.length > 0 ? (
@@ -254,7 +254,7 @@ export function ServiceScreen({ groupId, serviceId }: { groupId: string; service
     return dataStore().getStatus().loadedFromServer ? (
       <Message title="This service no longer exists.">
         <Link href={`/groups/${groupId}/home`} className="btn">
-          Home services
+          Household services
         </Link>
       </Message>
     ) : (
@@ -285,7 +285,7 @@ export function ServiceScreen({ groupId, serviceId }: { groupId: string; service
         <Link
           href={`/groups/${groupId}/home`}
           className="icon-btn"
-          aria-label="Back to home services"
+          aria-label="Back to household services"
         >
           <Icon name="back" />
         </Link>

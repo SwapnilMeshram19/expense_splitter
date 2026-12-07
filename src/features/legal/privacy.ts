@@ -51,7 +51,7 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
         ul: [
           '**Your account.** The first time you open the app, or create or join a group on the website, we make an anonymous account: a random id, with no name or email. If you choose to save it, we also keep your email address, or your Google account’s email, name and profile picture. Used to sign you in and keep your groups across devices.',
           '**What you put in groups.** Group names, the names of people in them, expenses (description, amount, date, category, notes, who paid and who shares), payments between members, and payment details members choose to add (such as a UPI ID). Used to work out balances and show them to the group.',
-          '**Home services.** The services you track (such as milk or a maid), their prices and schedule, and the days that were different. Used to work out the monthly bill.',
+          '**Household services.** The services you track (such as milk or a maid), their prices and schedule, and the days that were different. Used to work out the monthly bill.',
           '**Receipt photos (app).** Only if you attach one to an expense. Stored with the group.',
           '**Notifications (app).** A push token for your phone, so we can tell you about group changes and reminders. You can turn notifications off in the app or in Android settings.',
           '**Ads (app only).** The Android app shows banner ads from Google AdMob, which may use your device’s advertising ID. Where the law requires it, you’re asked for consent first. The website has no ads.',

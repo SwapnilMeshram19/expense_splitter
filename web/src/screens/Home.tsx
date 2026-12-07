@@ -119,7 +119,7 @@ export function HomeScreen() {
 }
 
 /**
- * Today's home services across my groups (same lines as each group's row and the app's Home),
+ * Today's household services across my groups (same lines as each group's row and the app's Home),
  * or, before the first service, a dismissible invitation with a link per group.
  */
 function HomeServices() {
@@ -133,11 +133,11 @@ function HomeServices() {
   if (overview.groups.length > 0) {
     return (
       <Card flush>
-        <CardHead title="Home services today" />
+        <CardHead title="Household services today" />
         {overview.groups.map((g) => (
           <Link key={g.groupId} href={`/groups/${g.groupId}/home`} className="list-row">
             <span className="tile sw-2" aria-hidden="true">
-              <Icon name="home" />
+              <Icon name="household" />
             </span>
             <div className="grow">
               <div className="row-title ellipsis">{g.groupName}</div>
@@ -156,10 +156,10 @@ function HomeServices() {
     <Card>
       <div className="row">
         <span className="tile sw-2" aria-hidden="true">
-          <Icon name="home" />
+          <Icon name="household" />
         </span>
         <div className="grow">
-          <div className="row-title">Home services</div>
+          <div className="row-title">Household services</div>
           <div className="row-sub">
             Track milk, maid or newspaper, and post the monthly bill to a group.
           </div>

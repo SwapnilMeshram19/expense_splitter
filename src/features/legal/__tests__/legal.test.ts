@@ -51,8 +51,8 @@ describe('privacy policy', () => {
     for (const href of links) expect(parseInline(`[x](${href})`)[0]!.kind).toBe('link');
   });
 
-  it('mentions home services (what the app stores today)', () => {
-    expect(all.join(' ')).toMatch(/Home services/);
+  it('mentions household services (what the app stores today)', () => {
+    expect(all.join(' ')).toMatch(/Household services/);
   });
 });
 

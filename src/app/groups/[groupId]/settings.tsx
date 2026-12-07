@@ -260,8 +260,8 @@ function SettingsForm({
             onPress={() => open('/groups/[groupId]/recurring')}
           />
           <ListRow
-            icon="home"
-            title="Home services"
+            icon="household"
+            title="Household services"
             detail="Milk, maid…"
             onPress={() => open('/groups/[groupId]/household')}
             last

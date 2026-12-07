@@ -11,7 +11,7 @@ import { useTheme } from '@/ui/theme';
 import { householdSummary, loadHouseholdList } from './view';
 
 /**
- * The Home services row on the group screen, right under the balance card: today's services
+ * The Household services row on the group screen, right under the balance card: today's services
  * ("Milk: 1 L as usual · Maid: Came today") and last month's bill if it still needs posting, or,
  * before the first service, an invitation to add one. Same text as the web (householdSummary).
  */
@@ -37,8 +37,8 @@ export function HouseholdStrip({ groupId }: { groupId: string }) {
       accessibilityRole="button"
       accessibilityLabel={
         summary.empty
-          ? `Home services. ${summary.text} Add a service`
-          : `Home services today. ${summary.text}.${summary.warning ? ` ${summary.warning}.` : ''} Open`
+          ? `Household services. ${summary.text} Add a service`
+          : `Household services today. ${summary.text}.${summary.warning ? ` ${summary.warning}.` : ''} Open`
       }
       style={({ pressed }) => [
         styles.row,
@@ -46,11 +46,11 @@ export function HouseholdStrip({ groupId }: { groupId: string }) {
       ]}
     >
       <View style={[styles.tile, { backgroundColor: theme.primarySoft }]}>
-        <Icon name="home" color={theme.onPrimarySoft} size={20} />
+        <Icon name="household" color={theme.onPrimarySoft} size={20} />
       </View>
       <View style={styles.grow}>
         <AppText variant="label" style={styles.title}>
-          Home services
+          Household services
         </AppText>
         <AppText variant="caption" color={theme.muted} numberOfLines={2}>
           {summary.text}

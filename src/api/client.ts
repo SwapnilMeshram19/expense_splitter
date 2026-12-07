@@ -41,7 +41,7 @@ export type ServerCommandError =
   | { code: 'FORBIDDEN' | 'UNKNOWN_MEMBER' | 'MEMBER_HAS_BALANCE' | 'GROUP_HAS_BALANCES' | 'CURRENCY_MISMATCH' }
   | { code: 'INVALID'; detail?: string; table?: string }
   | { code: 'NOT_ANONYMOUS' | 'NO_TARGET' | 'IN_PROGRESS' | 'SERVER' }
-  /** A feature whose migration isn't applied yet (home services before 20261102120000). */
+  /** A feature whose migration isn't applied yet (household services before 20261102120000). */
   | { code: 'NOT_READY' };
 
 export type CommandResult =

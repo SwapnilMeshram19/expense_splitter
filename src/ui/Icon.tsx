@@ -14,6 +14,7 @@ import { MaterialSymbols_400Regular } from '@expo-google-fonts/material-symbols/
  */
 const ICONS = {
   home: { ios: 'house', android: 0xe88a }, // home
+  household: { ios: 'calendar.badge.clock', android: 0xeb7b }, // event_repeat (household services)
   activity: { ios: 'clock', android: 0xe8b5 }, // schedule
   add: { ios: 'plus', android: 0xe145 }, // add
   settle: { ios: 'arrow.left.arrow.right', android: 0xe8d4 }, // swap_horiz

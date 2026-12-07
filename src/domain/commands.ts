@@ -1181,7 +1181,7 @@ function planRuleDelete(state: GroupSnapshot | null, ctx: PlanContext, input: Co
   return { ok: true, plan: { groupId: s.group.id, entityId: rule.id, batch } };
 }
 
-// ── Home services ──────────────────────────────────────────────────────
+// ── Household services ──────────────────────────────────────────────────────
 
 /** Service changes are logged on the group, like rules (activity entity types are fixed). */
 const serviceEntry = (ctx: PlanContext, h: Pick<HouseholdService, 'id' | 'groupId' | 'name' | 'kind'>, serviceAction: 'create' | 'update' | 'delete', actor: string) =>

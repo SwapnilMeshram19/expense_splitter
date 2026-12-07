@@ -281,7 +281,7 @@ export interface HouseholdSummary {
 }
 
 /**
- * The Home services row on the group screen (app and web). Shown in every group the person can
+ * The Household services row on the group screen (app and web). Shown in every group the person can
  * edit, so the feature is easy to find; read-only viewers see it only once there are services.
  */
 export function householdSummary(list: HouseholdList | null): HouseholdSummary | null {
@@ -322,7 +322,7 @@ export interface HomeServicesOverview {
 }
 
 /**
- * Home services across all my groups, for the Home page (app and web). Same lines as each
+ * Household services across all my groups, for the Home page (app and web). Same lines as each
  * group's row (householdSummary), so the two never disagree.
  */
 export function homeServicesOverview(

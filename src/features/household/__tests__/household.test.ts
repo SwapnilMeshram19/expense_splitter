@@ -122,7 +122,7 @@ function fixture(): GroupSnapshot {
   });
 }
 
-describe('home services list', () => {
+describe('household services list', () => {
   it('shows today and the month so far', () => {
     const list = loadHouseholdList(fixture(), U1, TODAY)!;
     expect(list.me).toBe(ME);
@@ -256,7 +256,7 @@ describe('text', () => {
       createdAt: 1,
     };
     expect(describeActivity(entry, { me: ME, nameOf: () => 'Asha', currency: 'INR' }).title).toBe(
-      'You added “Milk” to home services',
+      'You added “Milk” to household services',
     );
   });
 

@@ -215,7 +215,7 @@ export interface GroupSnapshot {
   currencyLocked: boolean;
   /** Rules that have created at least one expense (their schedule is then fixed). */
   rulesWithOccurrences: string[];
-  /** Home services, oldest first (deleted ones left out). */
+  /** Household services, oldest first (deleted ones left out). */
   householdServices: HouseholdService[];
   /** Their marks from the last 400 days (older days can't be changed or billed any more). */
   householdMarks: HouseholdMark[];
@@ -457,7 +457,7 @@ export interface WireGroupSnapshot {
   recurring_rules: WithVersion<WireRecurringRule>[];
   currency_locked: boolean;
   rules_with_occurrences: string[];
-  /** Absent from servers before home services. */
+  /** Absent from servers before household services. */
   household_services?: WithVersion<WireHouseholdService>[];
   household_marks?: WithVersion<WireHouseholdMark>[];
 }

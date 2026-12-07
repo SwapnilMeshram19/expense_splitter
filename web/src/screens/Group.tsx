@@ -336,10 +336,10 @@ export function GroupScreen({ groupId }: { groupId: string }) {
         <Link
           href={`/groups/${groupId}/home`}
           className="btn small secondary"
-          aria-label="Home services: milk, maid, newspaper"
+          aria-label="Household services: milk, maid, newspaper"
         >
-          <Icon name="home" size={18} />
-          <span className="hide-mobile">Home services</span>
+          <Icon name="household" size={18} />
+          <span className="hide-mobile">Household services</span>
         </Link>
       </div>
 
@@ -467,7 +467,7 @@ function PeopleList({
 }
 
 /**
- * The Home services card, under the balance: today's services and last month's bill if it still
+ * The Household services card, under the balance: today's services and last month's bill if it still
  * needs posting, or, before the first service, an invitation to add one. Same text as the app
  * (householdSummary).
  */
@@ -488,10 +488,10 @@ function HomeServicesLink({ groupId }: { groupId: string }) {
         className="list-row"
       >
         <span className="tile sw-2" aria-hidden="true">
-          <Icon name="home" />
+          <Icon name="household" />
         </span>
         <div className="grow">
-          <div className="row-title">Home services</div>
+          <div className="row-title">Household services</div>
           <div className="row-sub">{summary.text}</div>
           {summary.warning ? <div className="row-sub warning">{summary.warning}</div> : null}
         </div>

@@ -106,8 +106,8 @@ export const INTRO_SECTIONS: readonly IntroSection[] = [
   },
   {
     key: 'home',
-    short: 'Home services',
-    title: 'Home services',
+    short: 'Household services',
+    title: 'Household services',
     body: 'Milk, newspaper, water cans, a maid or a cook. Mark only the days that were different: the month’s bill is worked out for you.',
     points: [
       { text: 'Price changes, paid leaves and mid-month starts are handled.' },
@@ -167,7 +167,7 @@ export const INTRO_SECTIONS: readonly IntroSection[] = [
     title: 'On the web too',
     body: 'Open Expense Splitter in any browser and save your account to see the same groups there.',
     points: [
-      { text: 'Groups, expenses, settle up and home services work in the browser.' },
+      { text: 'Groups, expenses, settle up and household services work in the browser.' },
       { text: 'Photos, repeats, insights and budgets are in the Android app.' },
     ],
   },

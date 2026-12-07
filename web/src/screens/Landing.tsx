@@ -69,8 +69,8 @@ const FEATURES: { icon: Parameters<typeof Icon>[0]['name']; title: string; text:
     text: 'Open your UPI app with the amount filled in, or scan a QR code from your computer.',
   },
   {
-    icon: 'home',
-    title: 'Home services',
+    icon: 'household',
+    title: 'Household services',
     text: 'Track milk, maid or newspaper by the day and post the monthly bill to your flat’s group.',
   },
   {

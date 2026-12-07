@@ -53,7 +53,7 @@ Function that removes the auth user) is the better long-term answer; see "Next" 
   > • Split equally, by exact amounts, percentages or shares. Paise always add up.
   > • See who owes whom, simplified to the fewest payments.
   > • Settle up with UPI: your UPI app opens with the amount filled in. Or record cash.
-  > • Home services: track milk, maid and newspaper by the day and post the monthly bill to the group.
+  > • Household services: track milk, maid and newspaper by the day and post the monthly bill to the group.
   > • Amounts in ₹ with lakh and crore. Other currencies for trips abroad.
   > • Repeating expenses, spending insights, CSV/PDF export and reminders.
   > • No sign-up to start. Save your account with Google or email to use it on the web too.
@@ -63,7 +63,7 @@ Function that removes the auth user) is the better long-term answer; see "Next" 
 - **Category:** Finance. **Tags:** expense splitter, bill split, UPI.
 - **Graphics:** icon 512×512 PNG, feature graphic 1024×500, at least 2 phone screenshots
   (1080×1920 or similar). Suggested shots: Home, a group with balances, add expense with split,
-  settle up with UPI, Home services month, About page.
+  settle up with UPI, Household services month, About page.
 
 ## Content rating, audience, ads
 
@@ -82,7 +82,7 @@ Function that removes the auth user) is the better long-term answer; see "Next" 
 | User IDs | Yes | No | Account management | No (anonymous account id) |
 | Photos | Yes | No | App functionality | Yes (receipt photos) |
 | Other financial info | Yes | No | App functionality | No (expense amounts, UPI IDs members add) |
-| Other user-generated content | Yes | No | App functionality | No (group names, notes, home services) |
+| Other user-generated content | Yes | No | App functionality | No (group names, notes, household services) |
 | Device or other IDs | Yes | **Yes (AdMob)** | Advertising, push notifications | No |
 
 - Data encrypted in transit: **Yes**. Users can request deletion: **Yes** (URL above).
@@ -96,7 +96,7 @@ Function that removes the auth user) is the better long-term answer; see "Next" 
 - [ ] Release `.aab` from `Actions → Android release`, uploaded to Internal testing first.
 - [ ] App signing SHA-1/SHA-256 added to Google OAuth (Android client) and Firebase (release.md).
 - [ ] `assetlinks.json` updated with the app signing SHA-256.
-- [ ] Tested on a low-end phone: first launch, Google sign-in, add expense, UPI pay, Home services.
+- [ ] Tested on a low-end phone: first launch, Google sign-in, add expense, UPI pay, Household services.
 - [ ] Support inbox checked regularly (deletion requests have a 30-day promise).
 
 ## Next (after launch)

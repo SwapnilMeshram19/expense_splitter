@@ -27,7 +27,7 @@ const LOOK: Record<IntroKey, { icon: IconName; swatch: number }> = {
   splits: { icon: 'pie', swatch: 2 },
   balances: { icon: 'swap', swatch: 6 },
   settle: { icon: 'rupee', swatch: 2 },
-  home: { icon: 'home', swatch: 0 },
+  home: { icon: 'household', swatch: 0 },
   currency: { icon: 'globe', swatch: 1 },
   extras: { icon: 'repeat', swatch: 6 },
   account: { icon: 'lock', swatch: 4 },
