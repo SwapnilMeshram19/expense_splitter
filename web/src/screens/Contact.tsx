@@ -114,6 +114,7 @@ export function ContactScreen() {
         </div>
         <div className="row wrap">
           <a href="/privacy/">Privacy policy</a>
+          <a href="/terms/">Terms of use</a>
           <Link href="/intro">About the app</Link>
         </div>
       </Card>

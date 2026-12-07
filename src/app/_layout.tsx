@@ -122,6 +122,7 @@ export default function RootLayout() {
         <Stack.Screen name="pending" options={{ title: 'Not saved yet' }} />
         <Stack.Screen name="intro" options={{ title: 'About the app' }} />
         <Stack.Screen name="privacy" options={{ title: 'Privacy' }} />
+        <Stack.Screen name="terms" options={{ title: 'Terms of use' }} />
         <Stack.Screen name="contact" options={{ title: 'Contact & support' }} />
         <Stack.Screen
           name="welcome"

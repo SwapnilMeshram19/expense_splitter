@@ -29,6 +29,7 @@ An organisation account (needs a D-U-N-S number) skips the 12-tester rule.
 | ----- | ----- |
 | Privacy policy | `https://expense-splitter.ssoftapp.in/privacy/` |
 | Delete account (Data safety → data deletion) | `https://expense-splitter.ssoftapp.in/privacy/#delete` |
+| Terms of use | `https://expense-splitter.ssoftapp.in/terms/` |
 | Website | `https://expense-splitter.ssoftapp.in` |
 | Support email | `support@ssoftapp.in` |
 
@@ -101,6 +102,9 @@ Function that removes the auth user) is the better long-term answer; see "Next" 
 - **Reporting:** app: group settings → *Report group or content*; web: link at the bottom of a
   group. Both open a pre-filled email with the group id (`src/features/legal/report.ts`). In the
   content rating questionnaire, answer **Yes** to reporting once a build with it is uploaded.
+- **Terms of use:** `https://expense-splitter.ssoftapp.in/terms/` (`src/features/legal/terms.ts`).
+  Agreed to with a tick before creating or joining a group; remembered per device. Changing
+  `TERMS_VERSION` asks everyone again.
 - Check the support inbox for "Report:" emails and act on them.
 
 ## App access (for the reviewer)

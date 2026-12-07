@@ -1,10 +1,10 @@
 /**
  * A tiny inline markup for the legal and help texts, shared by the app (React Native Text), the
- * web app (React) and the static privacy page (HTML generated at build time):
+ * web app (React) and the static legal pages (HTML generated at build time):
  *
  *   **bold**   [link text](https://… | mailto:… | /path)
  *
- * Dependency-free and without `@/` imports: the web build loads it from web/legal/privacyPage.ts.
+ * Dependency-free and without `@/` imports: the web build loads it from web/legal/legalPages.ts.
  * Links with any other scheme are shown as plain text, never as links.
  */
 export type Inline =

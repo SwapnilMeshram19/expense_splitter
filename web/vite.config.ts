@@ -39,37 +39,39 @@ function forbidNativeImports(): Plugin {
 }
 
 /**
- * /privacy/ is generated from the shared policy text (legal/privacyPage.ts): emitted into the
- * build, and served by the dev server so the link works locally too. Loaded through Vite's module
+ * /privacy/ and /terms/ are generated from the shared texts (legal/legalPages.ts): emitted into
+ * the build, and served by the dev server so the links work locally too. Loaded through Vite's module
  * runner (TypeScript, shared ../src files) rather than imported by this config.
  */
-function privacyPage(): Plugin {
-  const render = async (): Promise<string> => {
-    const { module } = await runnerImport<typeof import('./legal/privacyPage')>(
-      path.resolve(here, 'legal/privacyPage.ts'),
+function legalPages(): Plugin {
+  const render = async (): Promise<Record<string, string>> => {
+    const { module } = await runnerImport<typeof import('./legal/legalPages')>(
+      path.resolve(here, 'legal/legalPages.ts'),
       // Same tsconfig as the main build: without it the shared files pick up the app's tsconfig,
       // which extends expo/tsconfig.base (not installed where only web/ is installed: Cloudflare).
       { configFile: false, logLevel: 'error', root: here, tsconfig: 'tsconfig.json' },
     );
-    return module.privacyPageHtml();
+    return module.legalPages();
   };
   return {
-    name: 'privacy-page',
+    name: 'legal-pages',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const url = (req.url ?? '').split('?')[0];
-        if (url !== '/privacy' && url !== '/privacy/' && url !== '/privacy/index.html') return next();
+        const name = /^\/(privacy|terms)(\/(index\.html)?)?$/.exec((req.url ?? '').split('?')[0]!)?.[1];
+        if (!name) return next();
         render().then(
-          (html) => {
+          (pages) => {
             res.setHeader('Content-Type', 'text/html; charset=utf-8');
-            res.end(html);
+            res.end(pages[name]);
           },
           (e: unknown) => next(e),
         );
       });
     },
     async generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'privacy/index.html', source: await render() });
+      for (const [name, source] of Object.entries(await render())) {
+        this.emitFile({ type: 'asset', fileName: `${name}/index.html`, source });
+      }
     },
   };
 }
@@ -106,7 +108,7 @@ export default defineConfig({
   // One tsconfig for every file, shared ones included. Without it, files in ../src pick up the
   // app's tsconfig, which extends expo/tsconfig.base: not installed in the web-only build.
   tsconfig: 'tsconfig.json',
-  plugins: [forbidNativeImports(), react(), privacyPage(), adsense()],
+  plugins: [forbidNativeImports(), react(), legalPages(), adsense()],
   resolve: {
     alias: [
       { find: /^@\/lib\/supabase$/, replacement: path.resolve(here, 'src/platform/supabase.ts') },

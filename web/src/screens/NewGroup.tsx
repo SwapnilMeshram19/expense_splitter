@@ -10,14 +10,16 @@ import {
   type CurrencyCode,
 } from '@/domain/currency';
 import { MAX_NAME_LENGTH } from '@/domain/names';
+import { TERMS_ERROR } from '@/features/legal/terms';
 import { describeGroupError } from '@/features/groups/messages';
 import { newId } from '@/lib/newId';
 import { useRowId } from '@/lib/useRowId';
 
 import { ensureAccount } from '../platform/auth';
-import { getSelfName, setSelfName } from '../platform/prefs';
+import { acceptTerms, getSelfName, setSelfName, termsAccepted } from '../platform/prefs';
 import { useScreenOpen } from '../ui/hooks';
 import { Card, ErrorText, Field } from '../ui/kit';
+import { TermsCheck } from '../ui/TermsCheck';
 
 const OTHER_CURRENCIES = CURRENCIES.map((c) => c.code).filter(
   (c) => !POPULAR_CURRENCIES.includes(c),
@@ -32,6 +34,9 @@ export function NewGroupScreen() {
     { key: newId(), name: '' },
   ]);
   const [currency, setCurrency] = useState<CurrencyCode>(DEFAULT_CURRENCY);
+  // Read once: the tick stays on screen until the group is done, even after it's saved.
+  const [askTerms] = useState(() => !termsAccepted());
+  const [agreed, setAgreed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const groupRow = useRowId();
@@ -48,6 +53,10 @@ export function NewGroupScreen() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (myName.trim() === '') return setError('Enter your name.');
+    if (askTerms) {
+      if (!agreed) return setError(TERMS_ERROR);
+      acceptTerms();
+    }
     setSaving(true);
     setError(null);
     // Makes the anonymous account if this is the first thing the visitor does. Offline it can't,
@@ -136,6 +145,15 @@ export function NewGroupScreen() {
         ))}
       </Card>
 
+      {askTerms ? (
+        <TermsCheck
+          checked={agreed}
+          onChange={(value) => {
+            setAgreed(value);
+            setError(null);
+          }}
+        />
+      ) : null}
       <ErrorText>{error}</ErrorText>
       <button type="submit" className="btn block" disabled={saving}>
         {saving ? 'Creating…' : 'Create group'}

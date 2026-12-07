@@ -10,6 +10,9 @@ import { getSetting, SELF_NAME_KEY } from '@/db/repositories/profile';
 import { hasAccount, useAuth } from '@/features/auth/authStore';
 import { joinGroup, previewInvite, type InvitePreview } from '@/features/invites/inviteApi';
 import { describeInviteStatus, extractInviteCode, formatInviteCode } from '@/features/invites/messages';
+import { TermsCheck } from '@/features/legal/TermsCheck';
+import { TERMS_ERROR } from '@/features/legal/terms';
+import { acceptTerms, termsAccepted } from '@/features/legal/termsAcceptance';
 import { applyMyPayDetailsToGroup } from '@/features/payments/myPayDetails';
 import { AppText } from '@/ui/AppText';
 import { Button } from '@/ui/Button';
@@ -229,6 +232,9 @@ function ChooseWho({
   const theme = useTheme();
   const [choice, setChoice] = useState<string>(preview.placeholders.length > 0 ? '' : 'new');
   const [name, setName] = useState(() => getSetting(appContext, SELF_NAME_KEY) ?? '');
+  // Read once: the tick stays on screen until the group is done, even after it's saved.
+  const [askTerms] = useState(() => !termsAccepted());
+  const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -240,6 +246,13 @@ function ChooseWho({
     if (choice === 'new' && name.trim() === '') {
       setError('Enter your name.');
       return;
+    }
+    if (askTerms) {
+      if (!agreed) {
+        setError(TERMS_ERROR);
+        return;
+      }
+      acceptTerms();
     }
     setBusy(true);
     setError(null);
@@ -287,6 +300,16 @@ function ChooseWho({
           placeholder="Your name"
           maxLength={100}
           accessibilityLabel="Your name"
+        />
+      ) : null}
+
+      {askTerms ? (
+        <TermsCheck
+          checked={agreed}
+          onChange={(value) => {
+            setAgreed(value);
+            setError(null);
+          }}
         />
       ) : null}
 

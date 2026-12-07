@@ -154,6 +154,14 @@ export default function ContactScreen() {
             variant="label"
             color={theme.primary}
             accessibilityRole="link"
+            onPress={() => router.push('/terms')}
+          >
+            Terms of use
+          </AppText>
+          <AppText
+            variant="label"
+            color={theme.primary}
+            accessibilityRole="link"
             onPress={() => void WebBrowser.openBrowserAsync(WEBSITE_URL)}
           >
             Website
@@ -198,6 +206,6 @@ const styles = StyleSheet.create({
   grow: { flex: 1, minWidth: 0 },
   bold: { fontWeight: '600' },
   card: { gap: 12 },
-  links: { flexDirection: 'row', gap: 24 },
+  links: { flexDirection: 'row', flexWrap: 'wrap', gap: 24 },
   center: { textAlign: 'center' },
 });

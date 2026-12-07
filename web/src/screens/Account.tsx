@@ -262,6 +262,16 @@ export function AccountScreen() {
           </div>
           <Icon name="forward" size={18} />
         </a>
+        <a href="/terms/" className="list-row">
+          <span className="tile sw-2" aria-hidden="true">
+            <Icon name="receipt" />
+          </span>
+          <div className="grow">
+            <div className="row-title">Terms of use</div>
+            <div className="row-sub">What’s allowed, and what isn’t</div>
+          </div>
+          <Icon name="forward" size={18} />
+        </a>
         <Link href="/contact" className="list-row">
           <span className="tile sw-0" aria-hidden="true">
             <Icon name="mail" />

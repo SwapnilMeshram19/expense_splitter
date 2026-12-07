@@ -210,6 +210,7 @@ export function App() {
       <footer className="footer">
         <Link href="/intro">About the app</Link>
         <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
         <Link href="/contact">Contact</Link>
       </footer>
       <AdBar />

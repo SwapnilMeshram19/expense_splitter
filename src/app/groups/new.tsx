@@ -9,6 +9,9 @@ import { getSetting, SELF_NAME_KEY, setSetting } from '@/db/repositories/profile
 import { type CurrencyCode } from '@/domain/currency';
 import { MAX_NAME_LENGTH } from '@/domain/names';
 import { describeGroupError } from '@/features/groups/messages';
+import { TermsCheck } from '@/features/legal/TermsCheck';
+import { TERMS_ERROR } from '@/features/legal/terms';
+import { acceptTerms, termsAccepted } from '@/features/legal/termsAcceptance';
 import { getMyPayDetails } from '@/features/payments/myPayDetails';
 import { newId } from '@/lib/newId';
 import { useRowId } from '@/lib/useRowId';
@@ -41,11 +44,22 @@ export default function NewGroupScreen() {
   const removePerson = (key: number) => setPeople((list) => list.filter((p) => p.key !== key));
   const addPerson = () => setPeople((list) => [...list, { key: nextKey.current++, name: '' }]);
 
+  // Read once: the tick stays on screen until the group is done, even after it's saved.
+  const [askTerms] = useState(() => !termsAccepted());
+  const [agreed, setAgreed] = useState(false);
+
   const [saving, setSaving] = useState(false);
   const groupRow = useRowId();
   const meRow = useRowId();
   const submit = async () => {
     if (saving) return;
+    if (askTerms) {
+      if (!agreed) {
+        setError(TERMS_ERROR);
+        return;
+      }
+      acceptTerms();
+    }
     const groupId = groupRow.get();
     // Your saved payment details (Account) go into the new group, so friends can pay you back.
     const mine = getMyPayDetails(appContext);
@@ -146,6 +160,16 @@ export default function NewGroupScreen() {
         <AppText variant="caption" color={theme.muted}>
           They don’t need the app. Invite them later.
         </AppText>
+
+        {askTerms ? (
+          <TermsCheck
+            checked={agreed}
+            onChange={(value) => {
+              setAgreed(value);
+              setError(null);
+            }}
+          />
+        ) : null}
 
         {error ? (
           <AppText variant="label" color={theme.negative} accessibilityLiveRegion="polite">

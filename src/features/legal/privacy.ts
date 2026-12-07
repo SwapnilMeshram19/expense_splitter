@@ -2,7 +2,7 @@
  * The privacy policy, written once and shown in two forms:
  *   - the app's Privacy screen (src/app/privacy.tsx),
  *   - the static page /privacy/ that the website and Google Play link to, generated from this file
- *     at web build time (web/legal/privacyPage.ts), so it works without JavaScript and never
+ *     at web build time (web/legal/legalPages.ts), so it works without JavaScript and never
  *     drifts from the app.
  *
  * Text uses the inline markup in ./inline.ts. Dependency-free apart from ./contact.
@@ -136,7 +136,7 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
   {
     id: 'children',
     heading: 'Children',
-    blocks: [{ p: `${APP_NAME} isn’t directed at children under 13.` }],
+    blocks: [{ p: `${APP_NAME} is for people aged 18 and over, and isn’t meant for children.` }],
   },
   {
     id: 'changes',

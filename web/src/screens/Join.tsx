@@ -20,11 +20,13 @@ import {
   formatInviteCode,
 } from '@/features/invites/messages';
 import { MAX_NAME_LENGTH } from '@/domain/names';
+import { TERMS_ERROR } from '@/features/legal/terms';
 
 import { requireAccount, useAuth } from '../platform/auth';
-import { getSelfName, setSelfName } from '../platform/prefs';
+import { acceptTerms, getSelfName, setSelfName, termsAccepted } from '../platform/prefs';
 import { useScreenOpen } from '../ui/hooks';
 import { Card, ErrorText, Spinner } from '../ui/kit';
+import { TermsCheck } from '../ui/TermsCheck';
 
 const APP_PACKAGE = 'in.ssoftapp.split';
 const playStoreUrl = (): string =>
@@ -203,12 +205,19 @@ function ChooseWho({
 }) {
   const [choice, setChoice] = useState<string>(preview.placeholders.length > 0 ? '' : 'new');
   const [name, setName] = useState(getSelfName);
+  // Read once: the tick stays on screen until the group is done, even after it's saved.
+  const [askTerms] = useState(() => !termsAccepted());
+  const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const join = async () => {
     if (!choice) return setError('Choose who you are.');
     if (choice === 'new' && name.trim() === '') return setError('Enter your name.');
+    if (askTerms) {
+      if (!agreed) return setError(TERMS_ERROR);
+      acceptTerms();
+    }
     setBusy(true);
     setError(null);
     const result = await joinGroup(
@@ -275,6 +284,15 @@ function ChooseWho({
             maxLength={MAX_NAME_LENGTH}
             aria-label="Your name"
             autoComplete="given-name"
+          />
+        ) : null}
+        {askTerms ? (
+          <TermsCheck
+            checked={agreed}
+            onChange={(value) => {
+              setAgreed(value);
+              setError(null);
+            }}
           />
         ) : null}
         <ErrorText>{error}</ErrorText>

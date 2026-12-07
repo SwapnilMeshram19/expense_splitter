@@ -10,6 +10,8 @@ export const SUPPORT_EMAIL = 'support@ssoftapp.in';
 export const WEBSITE_URL = 'https://expense-splitter.ssoftapp.in';
 /** Static page (works without JavaScript): the URL given to Google Play. */
 export const PRIVACY_URL = `${WEBSITE_URL}/privacy/`;
+/** Static page, like the privacy policy. */
+export const TERMS_URL = `${WEBSITE_URL}/terms/`;
 /** Play's "delete account" web link: the deletion section of the privacy page. */
 export const DELETE_ACCOUNT_URL = `${WEBSITE_URL}/privacy/#delete`;
 
