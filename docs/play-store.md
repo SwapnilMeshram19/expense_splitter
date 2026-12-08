@@ -70,7 +70,7 @@ Function that removes the auth user) is the better long-term answer; see "Next" 
 
 - Content rating questionnaire: no violence, no user-to-user chat, no gambling → "Everyone"/3+.
 - Target audience: **18+** (finance app, shows ads; avoids Families policy).
-- Contains ads: **Yes** (an AdMob banner at the bottom of most screens; see `docs/ads.md`).
+- Contains ads: **Yes** (AdMob banners in between content; see `docs/ads.md`).
 - Financial features declaration: the app doesn't move money, lend or hold funds; it only opens
   the user's UPI app via a deep link. Declare "none of the above" for regulated financial services.
 

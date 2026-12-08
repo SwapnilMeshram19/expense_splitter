@@ -4,10 +4,9 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { startData } from '@/data/native';
 import { appContext } from '@/db/appContext';
@@ -15,7 +14,6 @@ import { db } from '@/db/client';
 import migrations from '@/db/migrations/migrations';
 import { removeLegacySampleGroups } from '@/db/repositories/sampleGroup';
 import { startAds } from '@/features/ads/adsRuntime';
-import { BottomBanner } from '@/features/ads/BottomBanner';
 import { startAuth } from '@/features/auth/authStore';
 import { startNotifications } from '@/features/notifications/notifications';
 import { deleteLocalReceipt } from '@/features/receipts/receiptFiles';
@@ -29,15 +27,6 @@ export default function RootLayout() {
   const theme = useTheme();
   const preference = useThemePreference();
   const { success, error } = useMigrations(db, migrations);
-  const insets = useSafeAreaInsets();
-  // While the bottom banner shows, it sits on the bottom safe area itself; screens above it then
-  // see no bottom inset, so nothing pads twice (tab bar, sheets, scroll content).
-  const [bannerHeight, setBannerHeight] = useState(0);
-  const onBannerHeight = useCallback((h: number) => setBannerHeight(h), []);
-  const screenInsets = useMemo(
-    () => (bannerHeight > 0 ? { ...insets, bottom: 0 } : insets),
-    [insets, bannerHeight],
-  );
   // Start loading the Android icon font while migrations run, so icons don't pop in later.
   useFonts({ MaterialSymbols_400Regular });
 
@@ -107,31 +96,28 @@ export default function RootLayout() {
     <KeyboardProvider>
       {statusBar}
       <View style={[styles.fill, { backgroundColor: theme.background }]}>
-        <SafeAreaInsetsContext.Provider value={screenInsets}>
-      <Stack
-        screenOptions={{
-          headerShadowVisible: false,
-          headerStyle: { backgroundColor: theme.background },
-          headerTintColor: theme.text,
-          headerTitleStyle: { fontFamily: theme.fontFamily, fontWeight: '600', fontSize: 18 },
-          contentStyle: { backgroundColor: theme.background },
-        }}
-      >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
-        <Stack.Screen name="pick-group" options={{ title: 'Add expense to', presentation: 'modal' }} />
-        <Stack.Screen name="pending" options={{ title: 'Not saved yet' }} />
-        <Stack.Screen name="intro" options={{ title: 'About the app' }} />
-        <Stack.Screen name="privacy" options={{ title: 'Privacy' }} />
-        <Stack.Screen name="terms" options={{ title: 'Terms of use' }} />
-        <Stack.Screen name="contact" options={{ title: 'Contact & support' }} />
-        <Stack.Screen
-          name="welcome"
-          options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}
-        />
-      </Stack>
-        </SafeAreaInsetsContext.Provider>
+        <Stack
+          screenOptions={{
+            headerShadowVisible: false,
+            headerStyle: { backgroundColor: theme.background },
+            headerTintColor: theme.text,
+            headerTitleStyle: { fontFamily: theme.fontFamily, fontWeight: '600', fontSize: 18 },
+            contentStyle: { backgroundColor: theme.background },
+          }}
+        >
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
+          <Stack.Screen name="pick-group" options={{ title: 'Add expense to', presentation: 'modal' }} />
+          <Stack.Screen name="pending" options={{ title: 'Not saved yet' }} />
+          <Stack.Screen name="intro" options={{ title: 'About the app' }} />
+          <Stack.Screen name="privacy" options={{ title: 'Privacy' }} />
+          <Stack.Screen name="terms" options={{ title: 'Terms of use' }} />
+          <Stack.Screen name="contact" options={{ title: 'Contact & support' }} />
+          <Stack.Screen
+            name="welcome"
+            options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}
+          />
+        </Stack>
       </View>
-      <BottomBanner onHeight={onBannerHeight} />
     </KeyboardProvider>
   );
 }

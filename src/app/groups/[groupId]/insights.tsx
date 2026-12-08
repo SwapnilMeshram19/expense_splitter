@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dataStore } from '@/data';
 import { useData } from '@/data/hooks';
 import { formatMoney } from '@/domain/currency';
+import { InlineAd } from '@/features/ads/InlineAd';
 import {
   addMonths,
   computeInsights,
@@ -201,6 +202,8 @@ export default function InsightsScreen() {
           </AppText>
         </Card>
       ) : null}
+
+      <InlineAd />
 
       <Card style={styles.card}>
         <AppText variant="heading" accessibilityRole="header">

@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link } from 'wouter';
 
 import { dataStore } from '@/data';
 import { useData, useDataStatus } from '@/data/hooks';
 import { formatMoney, formatMoneyList } from '@/domain/currency';
+import { homeAdAfter } from '@/features/ads/adPolicy';
 import { describeMyBalance } from '@/features/balances/describe';
 import { homeServicesOverview } from '@/features/household/view';
 import { loadOverview } from '@/features/overview/loadOverview';
 import { todayIsoDate } from '@/lib/dates';
 
+import { InlineAd } from '../ads/InlineAd';
 import { hasAccount, useAuth } from '../platform/auth';
 import { refreshNow } from '../platform/data';
 import { hideHomeServicesHint, homeServicesHintHidden } from '../platform/prefs';
@@ -80,28 +82,31 @@ export function HomeScreen() {
       </div>
 
       <div className="group-grid">
-        {overview.groups.map((g) => {
+        {overview.groups.map((g, i) => {
           const balance = describeMyBalance(g.myBalance, g.group.currency);
           const pending = dataStore().pendingStatus(g.group.id);
           return (
-            <Link key={g.group.id} href={`/groups/${g.group.id}`} className="group-tile">
-              <Avatar name={g.group.name} seed={g.group.id} size="lg" />
-              <div className="grow">
-                <div className="row-title ellipsis">{g.group.name}</div>
-                <div className="row-sub">
-                  {g.activeMemberCount} {g.activeMemberCount === 1 ? 'person' : 'people'}{' '}
-                  {pending ? (
-                    <span className="chip">
-                      {pending === 'failed' ? 'Not saved' : 'Not sent yet'}
-                    </span>
-                  ) : null}
+            <Fragment key={g.group.id}>
+              <Link href={`/groups/${g.group.id}`} className="group-tile">
+                <Avatar name={g.group.name} seed={g.group.id} size="lg" />
+                <div className="grow">
+                  <div className="row-title ellipsis">{g.group.name}</div>
+                  <div className="row-sub">
+                    {g.activeMemberCount} {g.activeMemberCount === 1 ? 'person' : 'people'}{' '}
+                    {pending ? (
+                      <span className="chip">
+                        {pending === 'failed' ? 'Not saved' : 'Not sent yet'}
+                      </span>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
-              <div className={`row-end ${balance.tone}`}>
-                <div>{balance.lead}</div>
-                {balance.amount ? <div className="amount">{balance.amount}</div> : null}
-              </div>
-            </Link>
+                <div className={`row-end ${balance.tone}`}>
+                  <div>{balance.lead}</div>
+                  {balance.amount ? <div className="amount">{balance.amount}</div> : null}
+                </div>
+              </Link>
+              {i + 1 === homeAdAfter(overview.groups.length) ? <InlineAd /> : null}
+            </Fragment>
           );
         })}
       </div>

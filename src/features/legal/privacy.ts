@@ -55,7 +55,7 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
           '**Household services.** The services you track (such as milk or a maid), their prices and schedule, and the days that were different. Used to work out the monthly bill.',
           '**Receipt photos (app).** Only if you attach one to an expense. Stored with the group.',
           '**Notifications (app).** A push token for your phone, so we can tell you about group changes and reminders. You can turn notifications off in the app or in Android settings.',
-          '**Ads.** The Android app shows a banner from Google AdMob at the bottom of most screens, and the website shows one from Google AdSense; never on payment screens or while you type. Google’s ad services collect your device’s advertising ID (app), cookies (website), approximate location from your IP address, and how ads are viewed and tapped, to show ads and prevent fraud. Where the law requires it, you’re asked for consent first. You can reset or delete the advertising ID in Android settings, and manage ad personalisation at adssettings.google.com.',
+          '**Ads.** The Android app shows ads from Google AdMob in between the content on some screens, and the website shows ads from Google AdSense; never on payment screens or forms. Google’s ad services collect your device’s advertising ID (app), cookies (website), approximate location from your IP address, and how ads are viewed and tapped, to show ads and prevent fraud. Where the law requires it, you’re asked for consent first. You can reset or delete the advertising ID in Android settings, and manage ad personalisation at adssettings.google.com.',
         ],
       },
       {

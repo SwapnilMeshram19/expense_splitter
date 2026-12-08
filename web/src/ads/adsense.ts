@@ -1,17 +1,17 @@
 /**
- * Google AdSense on the website: the web's version of the app's bottom banner (AdMob is app-only).
+ * Google AdSense on the website: the web's version of the app's ads (AdMob is app-only).
  * Pure rules here, tested in src/features/ads/__tests__/webAds.test.ts through the shared policy.
  *
  * Switched on by two public values in web/.env (they are in every visitor's page anyway):
  *   VITE_ADSENSE_CLIENT  ca-pub-XXXXXXXXXXXXXXXX  loads AdSense and the site-verification tag
- *   VITE_ADSENSE_SLOT    1234567890               the display unit shown in the bottom bar
+ *   VITE_ADSENSE_SLOT    1234567890               the display unit shown in between content
  * The client alone is what AdSense's site review needs; add the slot once the site is approved.
  */
 import { bannerAllowedOn } from '@/features/ads/adPolicy';
 
 export interface AdSenseConfig {
   client: string;
-  /** null until an ad unit exists: AdSense is loaded (for review) but no bar is shown. */
+  /** null until an ad unit exists: AdSense is loaded (for review) but no ad is shown. */
   slot: string | null;
 }
 

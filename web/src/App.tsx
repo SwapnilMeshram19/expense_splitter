@@ -5,7 +5,7 @@ import { useDataStatus } from '@/data/hooks';
 import { describeDataStatus, OFFLINE_LABEL } from '@/features/data/describePending';
 
 import { ensureAccount, useAuth } from './platform/auth';
-import { AdBar } from './ads/AdBar';
+import { AdSenseLoader } from './ads/InlineAd';
 import { isOnline, isServerUnreachable, refreshNow, subscribeConnection } from './platform/data';
 import { GroupScreen } from './screens/Group';
 import { HomeScreen } from './screens/Home';
@@ -213,7 +213,7 @@ export function App() {
         <a href="/terms/">Terms</a>
         <Link href="/contact">Contact</Link>
       </footer>
-      <AdBar />
+      <AdSenseLoader />
     </div>
   );
 }

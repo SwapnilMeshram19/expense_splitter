@@ -5,18 +5,18 @@ changes). Website: Google AdSense. Both free; each pays out once earnings pass i
 
 ## Placement rules (decided with the user, Dec 2026; do not change without discussing)
 
-- **One banner anchored to the bottom of every screen**, in the app and on the website.
-- **Not** on Pay, either Settle screen, or the first-run welcome: a mis-tap there costs money, and
-  it's where AdMob/AdSense are strictest about ads next to buttons.
-- **Not while typing**: hidden while the keyboard is open (app) or a field is focused on a phone
-  (web). This also covers sign-in. Website only: not on `/join` (the invite code is in the address)
-  or `/account`.
+- Ads sit **in between the content**: Home (after the second group), Activity, a group's expenses
+  and activity, and Spending. Website: Home and a group's expenses. Nothing anchored to the screen.
+- In a list: after the 3rd entry, then every 5, at most 3, always with more content below.
+- **Not** on forms, Pay, Settle, a group's Balances or the first-run welcome: a mis-tap there costs
+  money, and it's where AdMob/AdSense are strictest about ads next to buttons. Website only: not on
+  `/join` (the invite code is in the address) or `/account`.
+- **Nothing floats over an ad**: "Add expense" in a group is docked under the list.
 - **No** interstitials, app-open or rewarded ads. Family-safe content only (`maxAdContentRating: PG`).
-- Where it mustn't show, the banner is **unmounted**, never hidden with opacity or clipping
-  (invalid traffic). It takes no space until an ad arrives; a failed load retries after a minute.
+- The space is kept while an ad loads (rows don't jump), and closes if there's none.
 
 Code: `src/features/ads/adPolicy.ts` (rules, tested), `adsRuntime.ts` (consent + init),
-`BottomBanner.tsx` (the bar, mounted once in `src/app/_layout.tsx`). Web: `web/src/ads/`.
+`InlineAd.tsx`. Web: `web/src/ads/`.
 
 ## Development builds
 
@@ -28,7 +28,7 @@ Never put real unit IDs in a dev build: clicks on your own live ads get the acco
 1. **AdMob → Apps → Add app → Android**, "not yet published" for now, name "Expense Splitter".
    Link it to the Play listing (`in.ssoftapp.split`) after the first release.
    Copy the **App ID** (`ca-app-pub-…~…`).
-2. **Ad units → Banner**: the `Home banner` unit is the bottom banner on every screen (you can
+2. **Ad units → Banner**: the `Home banner` unit is the ad shown in between content (you can
    rename it in AdMob; the ID stays). The `Activity banner` unit is no longer used.
 3. **Privacy & messaging → European regulations (GDPR)**: create a message for the app (default
    options; add the privacy policy URL `https://expense-splitter.ssoftapp.in/privacy`) and publish it. Without
@@ -38,7 +38,7 @@ Never put real unit IDs in a dev build: clicks on your own live ads get the acco
    same website on the Play listing. If the listing uses `ssoftapp.in` instead, copy the file there.
 5. **GitHub → Settings → Secrets and variables → Actions** (used by the release workflow, `docs/release.md`):
    - `ADMOB_ANDROID_APP_ID`: the App ID (config time: the production build fails without it).
-   - `EXPO_PUBLIC_ADMOB_HOME_BANNER_ID`: the bottom banner's unit ID (bundled into the JS).
+   - `EXPO_PUBLIC_ADMOB_HOME_BANNER_ID`: the banner's unit ID (bundled into the JS).
      Missing or malformed → the release workflow refuses to build.
      None of these are secret (they ship inside the APK), but keeping them with the other release
      values keeps the release workflow in one place.
@@ -53,11 +53,10 @@ Never put real unit IDs in a dev build: clicks on your own live ads get the acco
 
 ## Checking it works (dev build)
 
-- First-run guide → no banner. Then Home → a test banner at the bottom, under the tab bar.
-- Open a group, an expense, Household services → the same banner stays at the bottom.
-- Settle tab, a group's Settle, Pay → no banner. Back → it returns.
-- Tap a text field → the banner goes while the keyboard is open.
-- Airplane mode → no empty bar, no errors; back online → an ad within about a minute.
+- Home with a group → a test ad after the second group (or the only one).
+- A group with 4+ expenses → an ad after the third. Balances → none.
+- Settle tab, a group's Settle, Pay, Add expense → no ads.
+- Airplane mode → no empty spaces left behind, no errors.
 - EEA test: in `adsRuntime.ts`, temporarily pass
   `{ debugGeography: AdsConsentDebugGeography.EEA, testDeviceIdentifiers: ['<hash from logcat>'] }`
   to `gatherConsent` → the consent form appears and Account shows "Ad privacy choices".
@@ -71,7 +70,7 @@ Never put real unit IDs in a dev build: clicks on your own live ads get the acco
 3. In AdSense, **Sites → Request review**. Approval takes days to a few weeks. AdSense may refuse
    pages that are mostly forms; the About, Privacy and Contact pages help.
 4. Keep **Auto ads off** (it would place ads everywhere, including `/join`).
-5. After approval: **Ads → By ad unit → Display ads**, name it "Bottom bar", **horizontal**, then
+5. After approval: **Ads → By ad unit → Display ads**, name it "In content", **horizontal**, then
    copy its 10-digit ID into `web/.env` → `VITE_ADSENSE_SLOT=`, commit, push.
 6. **Privacy & messaging → European regulations**: publish a consent message for the site.
 

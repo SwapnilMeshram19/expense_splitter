@@ -10,6 +10,8 @@ import { useRefreshControl } from '@/data/useRefreshControl';
 import type { Settlement } from '@/domain/model';
 import type { Debt } from '@/domain/balances';
 import { formatMoney } from '@/domain/currency';
+import { withFeedAds, type AdRow } from '@/features/ads/adPolicy';
+import { InlineAd, useInlineAds } from '@/features/ads/InlineAd';
 import { describeMyExpenseShare } from '@/features/balances/describe';
 import { useApprox } from '@/features/fx/useApprox';
 import {
@@ -49,6 +51,7 @@ const SEGMENTS: readonly { value: Segment; label: string }[] = [
 /** One list, three segments: rows are tagged so FlashList recycles each kind separately. */
 type Row =
   | HistoryRow
+  | AdRow
   | { kind: 'section'; key: string; title: string }
   | { kind: 'transfer'; key: string; debt: Debt }
   | { kind: 'record'; key: string }
@@ -114,6 +117,7 @@ export default function GroupDetailScreen() {
   // "≈ in your currency" under my balance when this group uses another currency.
   const approx = useApprox(!!view && view.myBalance !== 0);
   const share = useShareSheet();
+  const showAds = useInlineAds();
 
   if (!view) {
     return (
@@ -217,8 +221,17 @@ export default function GroupDetailScreen() {
     </View>
   );
 
+  // Balances has Pay buttons, so no ads there; neither do already settled ("past") rows.
+  const plainRows = rowsFor(segment, view, showSettled);
+  const rows: Row[] =
+    showAds && segment !== 'balances'
+      ? withFeedAds(plainRows, (r) => r.kind === 'expense' || r.kind === 'settlement' || r.kind === 'activity')
+      : plainRows;
+
   const renderRow = ({ item }: { item: Row }): React.ReactElement | null => {
     switch (item.kind) {
+      case 'ad':
+        return <InlineAd />;
       case 'settledMarker':
         return view.settled ? (
           <SettledMarker
@@ -433,32 +446,38 @@ export default function GroupDetailScreen() {
       />
       <FlashList
         refreshControl={refreshControl}
-        data={rowsFor(segment, view, showSettled)}
+        data={rows}
         extraData={showSettled}
         keyExtractor={(row) => row.key}
         getItemType={(row) => row.kind}
         ListHeaderComponent={header}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 104 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: canEdit ? 24 : insets.bottom + 24 }}
         renderItem={renderRow}
       />
       {share.element}
 
+      {/* Docked, not floating: a button over the list would cover ads (an AdMob violation) and amounts. */}
       {canEdit ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Add expense"
-          onPress={() => router.push({ pathname: '/groups/[groupId]/expenses/new', params: { groupId } })}
-          style={({ pressed }) => [styles.fab, { bottom: insets.bottom + 24, opacity: pressed ? 0.85 : 1 }]}
+        <View
+          style={[
+            styles.addBar,
+            { paddingBottom: insets.bottom + 10, borderTopColor: theme.border, backgroundColor: theme.background },
+          ]}
         >
-          <GradientSurface style={styles.fabInner}>
-            <View style={styles.fabIcon}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Add expense"
+            onPress={() => router.push({ pathname: '/groups/[groupId]/expenses/new', params: { groupId } })}
+            style={({ pressed }) => [styles.addButton, { opacity: pressed ? 0.85 : 1 }]}
+          >
+            <GradientSurface style={styles.addInner}>
               <Icon name="add" color={theme.onGradient} size={22} />
-            </View>
-            <AppText variant="label" color={theme.onGradient} style={styles.fabText}>
-              Add expense
-            </AppText>
-          </GradientSurface>
-        </Pressable>
+              <AppText variant="label" color={theme.onGradient} style={styles.addText}>
+                Add expense
+              </AppText>
+            </GradientSurface>
+          </Pressable>
+        </View>
       ) : null}
     </View>
   );
@@ -780,15 +799,8 @@ const styles = StyleSheet.create({
   },
   settledTitle: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   settledTag: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  fab: { position: 'absolute', right: 20, borderRadius: 28, overflow: 'hidden', elevation: 4 },
-  fabInner: {
-    minHeight: 56,
-    paddingLeft: 18,
-    paddingRight: 22,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  fabIcon: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
-  fabText: { fontSize: 15, lineHeight: 20, fontWeight: '600' },
+  addBar: { paddingHorizontal: 20, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  addButton: { borderRadius: 26, overflow: 'hidden' },
+  addInner: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  addText: { fontSize: 15, lineHeight: 20, fontWeight: '600' },
 });

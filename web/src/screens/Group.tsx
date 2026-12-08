@@ -5,6 +5,7 @@ import { dataStore } from '@/data';
 import { runCommand, useData } from '@/data/hooks';
 import { formatMoney } from '@/domain/currency';
 import { MAX_NAME_LENGTH } from '@/domain/names';
+import { withFeedAds } from '@/features/ads/adPolicy';
 import { describeMyBalance, describeMyExpenseShare } from '@/features/balances/describe';
 import { loadGroupView, type HistoryRow } from '@/features/groups/loadGroupView';
 import { describeMemberError } from '@/features/groups/messages';
@@ -20,6 +21,7 @@ import { METHOD_LABELS } from '@/features/settlements/messages';
 import { todayIsoDate } from '@/lib/dates';
 import { useRowId } from '@/lib/useRowId';
 
+import { InlineAd, webAdsOn } from '../ads/InlineAd';
 import { useAuth } from '../platform/auth';
 import { useScreenOpen } from '../ui/hooks';
 import {
@@ -48,12 +50,23 @@ function PendingChip({ id }: { id: string }) {
   );
 }
 
-function HistoryList({ rows, view, groupId }: { rows: HistoryRow[]; view: View; groupId: string }) {
+function HistoryList({
+  rows,
+  view,
+  groupId,
+  ads = false,
+}: {
+  rows: HistoryRow[];
+  view: View;
+  groupId: string;
+  ads?: boolean;
+}) {
   const nameOf = (id: string) => (id === view.me ? 'You' : (view.names.get(id) ?? 'Someone'));
   const currency = view.group.currency;
   return (
     <>
-      {rows.map((row) => {
+      {(ads && webAdsOn() ? withFeedAds(rows, (r) => r.kind !== 'date') : rows).map((row) => {
+        if (row.kind === 'ad') return <InlineAd key={row.key} />;
         if (row.kind === 'date') {
           return (
             <div key={row.key} className="date-header">
@@ -392,7 +405,7 @@ export function GroupScreen({ groupId }: { groupId: string }) {
                 ) : null}
               </div>
             ) : (
-              <HistoryList rows={view.history} view={view} groupId={groupId} />
+              <HistoryList rows={view.history} view={view} groupId={groupId} ads />
             )}
             {view.settled ? (
               <details className="settled">

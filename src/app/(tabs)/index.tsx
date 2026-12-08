@@ -10,6 +10,8 @@ import { useData, useDataStatus } from '@/data/hooks';
 import { useRefreshControl } from '@/data/useRefreshControl';
 import { appContext } from '@/db/appContext';
 import { formatMoney, type CurrencyCode } from '@/domain/currency';
+import { homeAdAfter, type AdRow } from '@/features/ads/adPolicy';
+import { InlineAd, useInlineAds } from '@/features/ads/InlineAd';
 import { useApprox } from '@/features/fx/useApprox';
 import { HomeServicesCard } from '@/features/household/HomeServicesCard';
 import { shouldShowGuide } from '@/features/onboarding/guide';
@@ -33,7 +35,7 @@ const loadHome = () => {
   return loadOverview(store.groups(), store.planningUserId());
 };
 
-type HomeRow = GroupSummary | { heading: 'Settled up' };
+type HomeRow = GroupSummary | { heading: 'Settled up' } | AdRow;
 
 /** "≈ ₹3,900" for an amount in another currency, or null. */
 type Approx = (minor: number, from: CurrencyCode) => string | null;
@@ -44,6 +46,7 @@ export default function HomeScreen() {
   const status = useDataStatus();
   const refreshControl = useRefreshControl();
   const tabBarSpace = useTabBarSpace();
+  const showAds = useInlineAds();
   const { homeCurrency } = useRegionPreference();
   // Rates are only fetched when some balance is in a currency other than the home one.
   const approx = useApprox(
@@ -68,6 +71,11 @@ export default function HomeScreen() {
     ...(done.length > 0 && open.length > 0 ? [{ heading: 'Settled up' as const }] : []),
     ...done,
   ];
+  if (showAds && groupCount > 0) {
+    // Counted in groups: the "Settled up" heading isn't one.
+    const last = [...open, ...done][homeAdAfter(groupCount) - 1]!;
+    rows.splice(rows.indexOf(last) + 1, 0, { kind: 'ad', key: 'ad-1' });
+  }
 
   return (
     <View style={styles.container}>
@@ -77,8 +85,10 @@ export default function HomeScreen() {
         refreshControl={refreshControl}
         data={rows}
         extraData={approx}
-        keyExtractor={(row) => ('heading' in row ? `heading-${row.heading}` : row.group.id)}
-        getItemType={(row) => ('heading' in row ? 'heading' : 'group')}
+        keyExtractor={(row) =>
+          'kind' in row ? row.key : 'heading' in row ? `heading-${row.heading}` : row.group.id
+        }
+        getItemType={(row) => ('kind' in row ? 'ad' : 'heading' in row ? 'heading' : 'group')}
         contentContainerStyle={{ ...styles.list, paddingBottom: tabBarSpace }}
         ListHeaderComponent={
           overview.groups.length > 0 ? (
@@ -100,7 +110,9 @@ export default function HomeScreen() {
         }
         ItemSeparatorComponent={Separator}
         renderItem={({ item }) =>
-          'heading' in item ? (
+          'kind' in item ? (
+            <InlineAd />
+          ) : 'heading' in item ? (
             <AppText variant="label" color={theme.muted} style={styles.subheading} accessibilityRole="header">
               {item.heading}
             </AppText>

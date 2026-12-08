@@ -6,6 +6,8 @@ import { dataStore } from '@/data';
 import { useActivity, useData } from '@/data/hooks';
 import { useRefreshControl } from '@/data/useRefreshControl';
 import { loadRecentActivity, type RecentActivityItem } from '@/features/activity/loadRecentActivity';
+import { withFeedAds } from '@/features/ads/adPolicy';
+import { InlineAd, useInlineAds } from '@/features/ads/InlineAd';
 import { ScreenGlow } from '@/ui/ScreenGlow';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { AppText } from '@/ui/AppText';
@@ -23,6 +25,7 @@ export default function ActivityTab() {
     return loadRecentActivity(activity.entries, store.groups(), store.planningUserId());
   }, [activity.entries]);
   const refreshControl = useRefreshControl();
+  const rows = useInlineAds() ? withFeedAds(items, () => true) : items;
 
   return (
     <View style={styles.container}>
@@ -30,8 +33,9 @@ export default function ActivityTab() {
       <TabHeader title="Activity" />
       <FlashList
         refreshControl={refreshControl}
-        data={items}
-        keyExtractor={(row) => row.id}
+        data={rows}
+        keyExtractor={(row) => ('kind' in row ? row.key : row.id)}
+        getItemType={(row) => ('kind' in row ? 'ad' : 'entry')}
         contentContainerStyle={{ ...styles.list, paddingBottom: tabBarSpace }}
         ListEmptyComponent={
           activity.loading ? null : (
@@ -53,7 +57,7 @@ export default function ActivityTab() {
             </AppText>
           ) : null
         }
-        renderItem={({ item }) => <ActivityRow item={item} />}
+        renderItem={({ item }) => ('kind' in item ? <InlineAd /> : <ActivityRow item={item} />)}
       />
     </View>
   );
